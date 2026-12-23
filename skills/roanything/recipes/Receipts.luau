@@ -1,9 +1,10 @@
 -- Copy to src/server/Receipts.luau. Decides whether a purchase was granted, exactly once.
--- Roblox sends a receipt again until it gets PurchaseGranted, also after a crash or a failed save.
+-- Without PurchaseGranted, Roblox sends a receipt again when the player joins or buys something else, and
+-- at no other time. So `load` has to wait for a save that is still loading, instead of giving up.
 export type Data = { receipts: { string } }
 export type Receipt = { PlayerId: number, ProductId: number, PurchaseId: string }
 export type Deps<D> = {
-	load: (userId: number) -> D?, -- the player's loaded save, or nil
+	load: (userId: number) -> D?, -- the player's save; waits for it, nil when the player left
 	grants: { [number]: (data: D) -> () }, -- by product id; change the data only, never yield
 	save: (userId: number) -> boolean, -- true once the data is stored
 }

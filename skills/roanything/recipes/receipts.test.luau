@@ -39,7 +39,7 @@ return {
 		s.saves = true
 		assert(s.buy("a") and s.data.coins == 100)
 	end,
-	["a player who is not loaded gets it later"] = function()
+	["a player who left gets it later"] = function()
 		local s = shop()
 		s.online = false
 		assert(not s.buy("a") and s.data.coins == 0)

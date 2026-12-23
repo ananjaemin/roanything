@@ -23,6 +23,11 @@ MarketplaceService.ProcessReceipt = function(receipt)
 end
 ```
 
-3. `deps.save` must return true only after the data is really stored. Returning true early loses the purchase when the server crashes.
+3. `deps.load` must wait while the player's save is still loading, and return nil only when the player left. Roblox sends unfinished receipts the moment a player joins and does not try again by itself, so giving up early means they paid for nothing.
+4. `deps.save` must return true only after the data is really stored. Returning true early loses the purchase when the server crashes.
+
+Things that run out, such as a boost for the whole server, belong in the buyer's save until they are used up. Kept only in the server's memory, they are gone when it restarts.
+
+Ask again when `UserOwnsGamePassAsync` fails, and never take something away because a pass looks missing.
 
 `play` cannot click Roblox's own purchase window. Say so in your summary and ask the user to try a test purchase in Studio.
