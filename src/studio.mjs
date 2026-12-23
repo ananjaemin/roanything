@@ -178,12 +178,15 @@ return true`, 10);
 		});
 	}
 
-	async setDevice(device, orientation) {
+	// Monitors and TVs cannot turn. That is only a problem when the script asked for a direction.
+	async setDevice(device, orientation, asked) {
 		const service = `game:GetService("StudioDeviceSimulatorService")`;
 		this.oldDevice ??= await this.luau(this.edit, "Edit", `return ${service}:GetDeviceAsync()`);
 		writeFileSync(OLD_DEVICE, JSON.stringify(this.oldDevice));
 		await this.luau(this.edit, "Edit", `${service}:SetDeviceAsync(${JSON.stringify(device)})`);
-		if (orientation) await this.luau(this.edit, "Edit", `${service}:SetOrientationAsync(Enum.ScreenOrientation.${orientation})`);
+		await this.luau(this.edit, "Edit", `
+			local ok, why = pcall(function() ${service}:SetOrientationAsync(Enum.ScreenOrientation.${orientation}) end)
+			if not ok and (${asked} or not string.find(tostring(why), "only be set on mobile", 1, true)) then error(why, 0) end`);
 	}
 
 	// The chosen device is a Studio setting that outlives our window, so it is put back.

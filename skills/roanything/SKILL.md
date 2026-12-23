@@ -43,7 +43,7 @@ Look at the screenshots in `.roanything/shots` yourself. A passing run can still
 
 ## Playtest scripts
 
-A file directly in `play/` exports one async function. Shared helpers go in a subfolder such as `play/lib/`. Optional settings: `export const players = 2` (up to 8), or `export const device = "iphone_13"` with `export const orientation = "portrait"` or `"landscape"`. A device works with one player only.
+A file directly in `play/` exports one async function. Shared helpers go in a subfolder such as `play/lib/`. Optional settings: `export const players = 2` (up to 8), or `export const device = "iphone_13"` with `export const orientation = "portrait"` or `"landscape"`. `"hd_1080"` is a big monitor, where fixed pixel sizes turn out too small. A device works with one player only.
 
 The function receives:
 

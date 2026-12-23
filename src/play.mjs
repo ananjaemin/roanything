@@ -17,7 +17,7 @@ async function loadScenario(root, file) {
 	if (device && players > 1) throw new Error(`${file}: device works with one player only`);
 	if (orientation && !device) throw new Error(`${file}: orientation needs a device`);
 	if (orientation && !Object.hasOwn(ORIENTATIONS, orientation)) throw new Error(`${file}: orientation must be portrait or landscape`);
-	return { name: basename(file, ".mjs"), script, players, device, orientation: orientation ?? "landscape" };
+	return { name: basename(file, ".mjs"), script, players, device, orientation: orientation ?? "landscape", asked: orientation !== undefined };
 }
 
 async function runScenario(studio, scenario, shots, first) {
@@ -26,7 +26,7 @@ async function runScenario(studio, scenario, shots, first) {
 	let session;
 	let stage;
 	try {
-		if (scenario.device) await studio.setDevice(scenario.device, ORIENTATIONS[scenario.orientation]);
+		if (scenario.device) await studio.setDevice(scenario.device, ORIENTATIONS[scenario.orientation], scenario.asked);
 		else await studio.restoreDevice();
 		session = await studio.start(scenario.players);
 		if (first && (await studio.luau(session.clients[0], "Client", script("unfold")))) {
