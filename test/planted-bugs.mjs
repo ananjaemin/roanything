@@ -7,8 +7,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const CLI = fileURLToPath(new URL("../bin/roblox-anything.mjs", import.meta.url));
-const RECIPES = fileURLToPath(new URL("../skills/roblox-anything/recipes/", import.meta.url));
+const CLI = fileURLToPath(new URL("../bin/roanything.mjs", import.meta.url));
+const RECIPES = fileURLToPath(new URL("../skills/roanything/recipes/", import.meta.url));
 const R = "src/shared/Rules.luau";
 const S = "src/server/init.server.luau";
 const C = "src/client/init.client.luau";
@@ -64,7 +64,7 @@ if (kinds.length === 0 || kinds.some((kind) => !BUGS[kind])) {
 	console.error("Usage: node test/planted-bugs.mjs check|sim|play ...");
 	process.exit(2);
 }
-const base = mkdtempSync(join(tmpdir(), "roblox-anything-bugs-"));
+const base = mkdtempSync(join(tmpdir(), "roanything-bugs-"));
 const cli = (cwd, ...args) => {
 	const done = spawnSync(process.execPath, [CLI, ...args], { cwd, encoding: "utf8" });
 	return { status: done.status, output: done.stdout + done.stderr };

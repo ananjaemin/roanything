@@ -4,14 +4,14 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const OUT = ".roblox-anything";
+export const OUT = ".roanything";
 export const PACKAGE = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const VERSION = JSON.parse(readFileSync(join(PACKAGE, "package.json"), "utf8")).version;
 
 export function openProject() {
 	const root = process.cwd();
 	if (!existsSync(join(root, "default.project.json"))) {
-		throw new Error("No default.project.json here. Go to a project folder or run: roblox-anything init <folder>");
+		throw new Error("No default.project.json here. Go to a project folder or run: roanything init <folder>");
 	}
 	mkdirSync(join(root, OUT, "results"), { recursive: true });
 	const { name } = JSON.parse(readFileSync(join(root, "default.project.json"), "utf8"));

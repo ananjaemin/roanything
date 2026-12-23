@@ -1,4 +1,4 @@
--- Tells "roblox-anything sim" how to play this game and how often each bot should win.
+-- Tells "roanything sim" how to play this game and how often each bot should win.
 local Rules = require("../src/shared/Rules")
 
 local SECONDS = 0.1

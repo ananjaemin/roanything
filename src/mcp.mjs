@@ -59,7 +59,7 @@ export class StudioMcp {
 		await this.#request("initialize", {
 			protocolVersion: "2025-06-18",
 			capabilities: {},
-			clientInfo: { name: "roblox-anything", version: VERSION },
+			clientInfo: { name: "roanything", version: VERSION },
 		}, 30);
 		this.#send({ method: "notifications/initialized" });
 	}

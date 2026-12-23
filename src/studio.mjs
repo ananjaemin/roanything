@@ -9,7 +9,7 @@ import { findStudio } from "./tools.mjs";
 
 const WINDOWS = process.platform === "win32";
 // Remembers the user's own device setting, in case we are killed before putting it back.
-const OLD_DEVICE = join(homedir(), ".roblox-anything", "old-device.json");
+const OLD_DEVICE = join(homedir(), ".roanything", "old-device.json");
 const TURN_ON = `Studio opened, but its MCP server did not list it. In Roblox Studio:
   1. Log in.
   2. Open Assistant, then its settings, then MCP Servers, and turn on "Studio as MCP server".
@@ -32,7 +32,7 @@ export class Studio {
 	#process;
 	#place;
 	#known = new Set();
-	#token = `roblox-anything-${process.pid}-${Date.now()}`;
+	#token = `roanything-${process.pid}-${Date.now()}`;
 	#closed = false;
 
 	constructor(place) {
@@ -136,7 +136,7 @@ return "RESULT" .. game:GetService("HttpService"):JSONEncode({ ok = ok, value = 
 	}
 
 	async #clientNumber(id, token) {
-		const ours = token ? `workspace:GetAttribute("RobloxAnythingTest") == ${JSON.stringify(token)}` : "true";
+		const ours = token ? `workspace:GetAttribute("RoAnythingTest") == ${JSON.stringify(token)}` : "true";
 		try {
 			const user = await this.luau(id, "Client", `return if game:IsLoaded() and game.Players.LocalPlayer and ${ours} then game.Players.LocalPlayer.UserId else nil`, 10);
 			if (user === undefined || user === null) return 0;
@@ -150,7 +150,7 @@ return "RESULT" .. game:GetService("HttpService"):JSONEncode({ ok = ok, value = 
 		const token = JSON.stringify(this.#token);
 		try {
 			return await this.luau(id, "Server", `if game:GetService("StudioTestService"):GetTestArgs() ~= ${token} then return false end
-workspace:SetAttribute("RobloxAnythingTest", ${token})
+workspace:SetAttribute("RoAnythingTest", ${token})
 return true`, 10);
 		} catch {
 			return false;

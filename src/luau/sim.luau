@@ -1,4 +1,4 @@
--- Copied into .roblox-anything/ by "roblox-anything sim". Plays sim/game.luau with its bots.
+-- Copied into .roanything/ by "roanything sim". Plays sim/game.luau with its bots.
 local fs = require("@lune/fs")
 local process = require("@lune/process")
 local serde = require("@lune/serde")
@@ -136,4 +136,4 @@ for _, bot in bots do
 		games = played,
 	})
 end
-fs.writeFile(".roblox-anything/sim-output.json", serde.encode("json", { firstSeed = firstSeed, bots = results }))
+fs.writeFile(".roanything/sim-output.json", serde.encode("json", { firstSeed = firstSeed, bots = results }))

@@ -5,7 +5,7 @@ import { sim } from "./sim.mjs";
 import { play } from "./play.mjs";
 import { report } from "./report.mjs";
 
-const HELP = `roblox-anything <command>
+const HELP = `roanything <command>
 
   init <folder>        Create a game project with an example game and agent instructions
   setup                Download the pinned Luau tools and look for Roblox Studio

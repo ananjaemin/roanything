@@ -25,7 +25,7 @@ export function createStage(studio, session, scenario, shots) {
 	const found = { errors: [], warnings: [] };
 
 	const collectLog = async (label, id, side) => {
-		const log = await studio.luau(id, side, "local log = _G.robloxAnythingLog return { errors = log.errors, warnings = log.warnings }");
+		const log = await studio.luau(id, side, "local log = _G.roAnythingLog return { errors = log.errors, warnings = log.warnings }");
 		for (const kind of ["errors", "warnings"]) found[kind].push(...log[kind].map((message) => `${label}: ${message}`));
 	};
 

@@ -1,4 +1,4 @@
-# Roblox Anything
+# RoAnything
 
 [한국어](README.ko.md)
 
@@ -13,17 +13,17 @@ It is free, runs on your own machine, and works with Claude Code, Codex and othe
 You need [Node.js](https://nodejs.org) 22 or newer. For playtests you also need [Roblox Studio](https://create.roblox.com).
 
 ```sh
-git clone https://github.com/ananjaemin/roblox-anything.git
-cd roblox-anything
+git clone https://github.com/ananjaemin/roanything.git
+cd roanything
 npm link
 cd ..
 
-roblox-anything setup
-roblox-anything init my-game
+roanything setup
+roanything init my-game
 cd my-game
 ```
 
-If Windows PowerShell refuses to run `npm` or `roblox-anything`, use the Command Prompt instead.
+If Windows PowerShell refuses to run `npm` or `roanything`, use the Command Prompt instead.
 
 Open `my-game` in your coding agent and describe your game, for example: *"Make a 2-player game where one player holds the map and the other walks the maze."*
 
@@ -77,7 +77,7 @@ export default async function ({ player, waitFor, expect }) {
 - With several players, `leave()` and `join()` test someone quitting or arriving late.
 - `attackRemotes()` sends broken values and bursts to the server, as a cheater would.
 
-The example project has scripts for one player, two players and a phone. All functions are listed in [SKILL.md](skills/roblox-anything/SKILL.md).
+The example project has scripts for one player, two players and a phone. All functions are listed in [SKILL.md](skills/roanything/SKILL.md).
 
 These scripts run on your computer with your permissions, like any test file. Only run ones you trust.
 
@@ -98,7 +98,7 @@ npm run bugs                            # plants bugs in the example game: are t
 node test/planted-bugs.mjs play         # the same in Roblox Studio
 ```
 
-The tool has no npm dependencies. `setup` downloads [Rojo](https://github.com/rojo-rbx/rojo), [Lune](https://github.com/lune-org/lune), [luau-lsp](https://github.com/JohnnyMorganz/luau-lsp), [selene](https://github.com/Kampfkarren/selene) and [StyLua](https://github.com/JohnnyMorganz/StyLua) from their own GitHub releases into `~/.roblox-anything` and verifies their checksums. They keep their own licenses.
+The tool has no npm dependencies. `setup` downloads [Rojo](https://github.com/rojo-rbx/rojo), [Lune](https://github.com/lune-org/lune), [luau-lsp](https://github.com/JohnnyMorganz/luau-lsp), [selene](https://github.com/Kampfkarren/selene) and [StyLua](https://github.com/JohnnyMorganz/StyLua) from their own GitHub releases into `~/.roanything` and verifies their checksums. They keep their own licenses.
 
 ## License
 

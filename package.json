@@ -1,13 +1,13 @@
 {
-  "name": "roblox-anything",
+  "name": "roanything",
   "version": "0.1.0",
   "description": "Turn an idea into a tested Roblox game with your coding agent: check, simulate, playtest in Studio, report.",
   "license": "MIT",
   "author": "ananjaemin",
-  "repository": { "type": "git", "url": "git+https://github.com/ananjaemin/roblox-anything.git" },
+  "repository": { "type": "git", "url": "git+https://github.com/ananjaemin/roanything.git" },
   "type": "module",
   "engines": { "node": ">=22" },
-  "bin": { "roblox-anything": "bin/roblox-anything.mjs" },
+  "bin": { "roanything": "bin/roanything.mjs" },
   "files": ["bin", "src", "skills", "template"],
   "scripts": {
     "test": "node --test test/cli.test.mjs",

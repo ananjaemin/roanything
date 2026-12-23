@@ -1,4 +1,4 @@
--- Copied into .roblox-anything/ by "roblox-anything check".
+-- Copied into .roanything/ by "roanything check".
 -- Each tests/*.luau returns a table: { ["what must be true"] = function() ... end }
 local process = require("@lune/process")
 

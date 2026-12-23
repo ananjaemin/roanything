@@ -1,9 +1,9 @@
 ---
-name: roblox-anything
+name: roanything
 description: Build or change a Roblox game in this project and prove it works. Use for any request to make, design, balance, test or fix a Roblox game here.
 ---
 
-# Roblox Anything
+# RoAnything
 
 Turn an idea into a small Roblox game, then prove it works with real runs. Reading the code is not proof.
 
@@ -26,19 +26,19 @@ Run them in the project folder. Each one exits with an error when something is w
 
 | Command | When |
 |---|---|
-| `roblox-anything check --fix` | After every change. Formats `src`, then runs lint, types, safety rules, tests and the build |
-| `roblox-anything sim` | After changing rules or numbers |
-| `roblox-anything play [name]` | After changing server, client or interface. Opens its own Studio window and closes it afterwards |
-| `roblox-anything report` | At the end. Writes `.roblox-anything/report.html`. Fails when something did not run, did not pass, or is older than the code |
+| `roanything check --fix` | After every change. Formats `src`, then runs lint, types, safety rules, tests and the build |
+| `roanything sim` | After changing rules or numbers |
+| `roanything play [name]` | After changing server, client or interface. Opens its own Studio window and closes it afterwards |
+| `roanything report` | At the end. Writes `.roanything/report.html`. Fails when something did not run, did not pass, or is older than the code |
 
-Look at the screenshots in `.roblox-anything/shots` yourself. A passing run can still look bad: text over the board, glare, things too dark or too small.
+Look at the screenshots in `.roanything/shots` yourself. A passing run can still look bad: text over the board, glare, things too dark or too small.
 
 ## Balancing with sim
 
 - Choose the wanted win rates before you look at results. Doing nothing and random play should almost never win.
 - When a bot misses its range, `sim` prints a command that replays one round step by step. Read that round before changing a number.
 - If better play does not win more often, fix the rules, not the ranges and not the bots. After two number changes without progress, change a rule.
-- Bots always play the same rounds, so numbers can fit those rounds by accident. Finish with `roblox-anything sim --fresh`.
+- Bots always play the same rounds, so numbers can fit those rounds by accident. Finish with `roanything sim --fresh`.
 - "unclear" means too few games to tell. Use `--games 2000`.
 
 ## Playtest scripts

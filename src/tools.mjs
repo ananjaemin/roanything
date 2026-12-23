@@ -4,7 +4,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { parse, run } from "./project.mjs";
 
-const HOME = join(homedir(), ".roblox-anything", "tools");
+const HOME = join(homedir(), ".roanything", "tools");
 const EXE = process.platform === "win32" ? ".exe" : "";
 
 // Versions and checksums are pinned. To upgrade, change the version, the URL and the checksum together.

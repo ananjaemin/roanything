@@ -1,4 +1,4 @@
-# Roblox Anything
+# RoAnything
 
 [English](README.md)
 
@@ -13,17 +13,17 @@
 [Node.js](https://nodejs.org) 22 이상이 필요합니다. 플레이 시험까지 하려면 [Roblox Studio](https://create.roblox.com)도 설치하세요.
 
 ```sh
-git clone https://github.com/ananjaemin/roblox-anything.git
-cd roblox-anything
+git clone https://github.com/ananjaemin/roanything.git
+cd roanything
 npm link
 cd ..
 
-roblox-anything setup
-roblox-anything init my-game
+roanything setup
+roanything init my-game
 cd my-game
 ```
 
-Windows PowerShell에서 `npm`이나 `roblox-anything` 실행이 막히면 명령 프롬프트(cmd)를 쓰세요.
+Windows PowerShell에서 `npm`이나 `roanything` 실행이 막히면 명령 프롬프트(cmd)를 쓰세요.
 
 코딩 에이전트에서 `my-game` 폴더를 열고 원하는 게임을 말하세요. 예: *"한 명은 지도를 보고 한 명은 미로를 걷는 2인 게임 만들어줘"*
 
@@ -52,7 +52,7 @@ Windows PowerShell에서 `npm`이나 `roblox-anything` 실행이 막히면 명�
 - 여러 명일 때 `leave()`와 `join()`으로 중간에 나가거나 늦게 들어오는 상황을 시험합니다.
 - `attackRemotes()`는 해커처럼 잘못된 값을 서버에 보냅니다.
 
-모든 기능은 [SKILL.md](skills/roblox-anything/SKILL.md)에 있습니다. 이 스크립트는 내 컴퓨터에서 내 권한으로 실행되므로 믿을 수 있는 것만 실행하세요.
+모든 기능은 [SKILL.md](skills/roanything/SKILL.md)에 있습니다. 이 스크립트는 내 컴퓨터에서 내 권한으로 실행되므로 믿을 수 있는 것만 실행하세요.
 
 ## 이 도구가 알려 주지 못하는 것
 

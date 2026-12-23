@@ -1,4 +1,4 @@
-// Runs in real Roblox Studio: roblox-anything play one-player
+// Runs in real Roblox Studio: roanything play one-player
 const GAME = "LocalPlayer.PlayerGui.Game";
 
 export default async function ({ client, server, click, waitFor, expect, shot, checkLayout, attackRemotes }) {

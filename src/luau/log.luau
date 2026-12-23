@@ -1,10 +1,10 @@
 -- Runs inside the game. Remembers errors and warnings from now on, plus the ones already in the log.
 local LogService = game:GetService("LogService")
-if _G.robloxAnythingLog then
+if _G.roAnythingLog then
 	return true
 end
 local log = { errors = {}, warnings = {}, seen = {} }
-_G.robloxAnythingLog = log
+_G.roAnythingLog = log
 local function add(message, kind)
 	-- Roblox marks messages from its own interface scripts; those are not about this game.
 	if log.seen[message] or string.sub(message, 1, 8) == "[Roblox]" then

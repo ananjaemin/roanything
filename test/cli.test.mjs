@@ -83,12 +83,12 @@ test("stage checks accept only true or false", async () => {
 });
 
 test("init makes a project and refuses a folder in use", async () => {
-	const base = mkdtempSync(join(tmpdir(), "roblox-anything-"));
+	const base = mkdtempSync(join(tmpdir(), "roanything-"));
 	try {
 		const target = join(base, "my-game");
 		assert.equal(await main(["init", target]), 0);
 		assert.equal(JSON.parse(readFileSync(join(target, "default.project.json"), "utf8")).name, "my-game");
-		for (const file of [".gitignore", ".claude/skills/roblox-anything/SKILL.md", ".agents/skills/roblox-anything/SKILL.md"]) {
+		for (const file of [".gitignore", ".claude/skills/roanything/SKILL.md", ".agents/skills/roanything/SKILL.md"]) {
 			assert.ok(existsSync(join(target, file)), file);
 		}
 		assert.equal(await main(["init", target]), 1);

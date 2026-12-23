@@ -1,6 +1,6 @@
 # Roblox game project
 
-Use the `roblox-anything` skill in `.agents/skills/roblox-anything/SKILL.md` (Claude Code: `.claude/skills/`).
+Use the `roanything` skill in `.agents/skills/roanything/SKILL.md` (Claude Code: `.claude/skills/`).
 
 - `src/shared`: game rules in plain Luau. No Roblox services, so bots and tests can run them.
 - `src/server`: owns the game state and validates everything players send.

@@ -35,7 +35,7 @@ export async function sim(args) {
 	if (options.games && Number(options.games) < 100) throw new Error("--games needs at least 100 to say anything");
 	if (Boolean(options.bot) !== Boolean(options.seed)) throw new Error("--bot and --seed go together");
 	const { root } = openProject();
-	if (!existsSync(join(root, "sim", "game.luau"))) throw new Error("No sim/game.luau. See the example made by: roblox-anything init");
+	if (!existsSync(join(root, "sim", "game.luau"))) throw new Error("No sim/game.luau. See the example made by: roanything init");
 	const tools = await ensureTools();
 
 	if (options.bot) {
@@ -68,7 +68,7 @@ export async function sim(args) {
 	console.log(`${bots[0].games} games per bot, rounds ${firstSeed}-${firstSeed + bots[0].games - 1}${options.fresh ? " (fresh)" : ""}`);
 	for (const bot of bots) {
 		const seed = bot.verdict === "ok" ? null : exampleSeed(bot);
-		if (seed) console.log(`See why: roblox-anything sim --bot "${bot.name}" --seed ${seed}`);
+		if (seed) console.log(`See why: roanything sim --bot "${bot.name}" --seed ${seed}`);
 	}
 	const ok = bots.every((bot) => bot.verdict === "ok");
 	saveResult(root, "sim", tested, { ok, fresh: Boolean(options.fresh), bots });
