@@ -10,14 +10,15 @@ Turn an idea into a small Roblox game, then prove it works with real runs. Readi
 ## Order of work
 
 1. **Agree on the game.** In a few lines: what the player does every few seconds, how a round is won and lost, how long it takes, how many players, and what is different from similar games. Look for similar Roblox games first. Do not copy names, characters, art or a whole rule set. Ask only what changes the game; choose the rest yourself.
-2. **Rules first.** Write them in `src/shared` as plain Luau: no `game`, services, `Random` or `task`. Keep state in a table, pass time and seeds in. This is what lets bots and tests play the real rules.
-3. **Tests.** In `tests/*.luau`: winning, losing, same seed gives same result, and broken input changes nothing.
-4. **Bots.** In `sim/game.luau`: a bot that does nothing, one that acts at random, a beginner and a practiced player. Choose the wanted win rates before you look at the results. Doing nothing and random play should almost never win. If better play does not win more often, fix the rules, not the ranges.
+2. **Rules first.** Write them in `src/shared` as plain Luau: no `game`, services, `Random` or `task`. Keep state in a table, pass time and seeds in. Shared modules load each other with `require("./Other")`, which works in Roblox and in the tests. This lets bots and tests play the real rules.
+3. **Tests.** Each `tests/*.luau` returns a table of named functions. Cover winning, losing, same seed gives same result, and broken input changes nothing.
+4. **Bots.** In `sim/game.luau`: one that does nothing, one that acts at random, a beginner and a practiced player. List the main actions in `spam` to catch games you win by mashing one button; those bots may win 10% unless you set `spamMaxWin`. When players have different roles, let one bot play the whole team.
 5. **Server, then client.** The server owns the state. The client draws it and sends input.
-6. **Playtest.** In `play/*.mjs`: start, a few real actions by click or key, an ending, and a second round.
-7. **Report**, then have a person play.
+6. **Playtest** in `play/*.mjs`: one normal round with an ending and a second round, one on a phone in each direction the game supports, and one with two players when the game has several, including someone leaving and someone joining late.
+7. **First look by someone else.** You already know how the game works, so you cannot see what is unclear. Give a new subagent only the screenshots, no code and no explanation. Ask what the goal is, what it would press first, and what confuses it. Fix what it got wrong.
+8. **Report**, then have a person play.
 
-Start with the smallest version that can be fun. Add saving, purchases and more content only after people want another round.
+Replace the example game completely: rules, tests, bots, server, client and playtests. Start with the smallest version that can be fun. Add saving, purchases and more content only after people want another round. For saving or purchases, read `saving-and-purchases.md` next to this file first.
 
 ## Commands
 
@@ -26,22 +27,37 @@ Run them in the project folder. Each one exits with an error when something is w
 | Command | When |
 |---|---|
 | `roblox-anything check --fix` | After every change. Formats `src`, then runs lint, types, safety rules, tests and the build |
-| `roblox-anything sim` | After changing rules or numbers. `--games 2000` for steadier numbers |
-| `roblox-anything play` | After changing server, client or interface. Opens its own Studio window and closes it afterwards |
-| `roblox-anything report` | At the end. Writes `.roblox-anything/report.html` and marks results older than the code |
+| `roblox-anything sim` | After changing rules or numbers |
+| `roblox-anything play [name]` | After changing server, client or interface. Opens its own Studio window and closes it afterwards |
+| `roblox-anything report` | At the end. Writes `.roblox-anything/report.html`. Fails when something did not run, did not pass, or is older than the code |
 
 Look at the screenshots in `.roblox-anything/shots` yourself. A passing run can still look bad: text over the board, glare, things too dark or too small.
 
+## Balancing with sim
+
+- Choose the wanted win rates before you look at results. Doing nothing and random play should almost never win.
+- When a bot misses its range, `sim` prints a command that replays one round step by step. Read that round before changing a number.
+- If better play does not win more often, fix the rules, not the ranges and not the bots. After two number changes without progress, change a rule.
+- Bots always play the same rounds, so numbers can fit those rounds by accident. Finish with `roblox-anything sim --fresh`.
+- "unclear" means too few games to tell. Use `--games 2000`.
+
 ## Playtest scripts
 
-A file exports one async function that receives:
+A file directly in `play/` exports one async function. Shared helpers go in a subfolder such as `play/lib/`. Optional settings: `export const players = 2` (up to 8), or `export const device = "iphone_13"` with `export const orientation = "portrait"` or `"landscape"`. A device works with one player only.
 
-- `client(code)`, `server(code)`: run Luau there and get the returned text. Use `return tostring(...)`.
-- `click(path)`: a real mouse click, for example `click("LocalPlayer.PlayerGui.Game.Play")`.
-- `key("W", ms)`: hold a key.
-- `waitFor(description, test, seconds)`, `expect(condition, description)`, `wait(seconds)`, `shot(name)`.
+The function receives:
 
-Use clicks and keys for what players do. Use `server` and `client` to read state or set up a situation, not to skip the thing you are testing. Any error in the game's own log fails the run.
+- `client(code)`, `server(code)`: run Luau there and get the returned value. Numbers, strings, booleans and tables arrive as real JavaScript values. Return those, not instances or vectors.
+- `click(path)`: a real mouse click, for example `click("LocalPlayer.PlayerGui.Game.Play")`. `tap(path)`: a touch. `key("W", ms)`: hold a key.
+- `waitFor(description, test, seconds)`, `expect(condition, description)`: both need exactly `true` or `false`.
+- `checkLayout()`: finds buttons that are too small, off the screen, overlapping or under the chat window, and text that does not fit or covers something. It cannot see the 3D world or a character that the font does not have, which shows as an empty box: look at the screenshots.
+- `attackRemotes()`: sends broken values and bursts to every remote, as a cheater would. Call it last, then check that the state is still right.
+- `shot(name)`, `wait(seconds)`.
+- `player(2)`: the same client functions for another player. Without it they act on player 1. With two or more players, `player(2).leave()` disconnects one and `join()` adds one and returns it.
+
+Await every step. Use clicks, taps and keys for what players do. Use `server` and `client` to read state or set up a situation, not to skip the thing you are testing. Any error in the game's own log fails the run, up to three seconds after the last step.
+
+For games with a walking character, `key("W", 800)` walks. Walking with the touch thumbstick cannot be tested. A 3D scene can take a second or two to light up, so wait before the first screenshot.
 
 Each call into Studio takes a moment, so timed games need a slower clock. The example reads a `TimeScale` attribute in Studio only.
 
@@ -49,9 +65,12 @@ Each call into Studio takes a moment, so timed games need a slower clock. The ex
 
 - Treat every remote argument as `unknown`: check type, range, whole numbers and NaN. Limit how often each player can send.
 - Never let the client decide score, rewards or purchases.
+- The example is a game made only of buttons, so `default.project.json` sets `CharacterAutoLoads` to false. Remove that for a game with characters, and set the lighting, camera and `StarterPlayer` values the game needs.
+- Handle players who join late, leave in the middle, or are alone in a game for two.
 - Unreliable remote events drop payloads over roughly 1000 bytes. Send large state in parts or as a `buffer`.
 - The default chat window covers the top left and swallows clicks there. Keep controls away from it or turn it off. The top bar covers the first 58 pixels.
 - Make buttons large enough for thumbs and usable without a keyboard. Many players are on phones.
+- When a safety rule is wrong for a line, add `-- safety: allow <reason>` to it. Do not use this to get a pass.
 - Do not add paid random items or sell advantages unless the user asks for it.
 
 ## Limits

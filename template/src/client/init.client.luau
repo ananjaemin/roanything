@@ -1,6 +1,8 @@
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterGui = game:GetService("StarterGui")
+local UserInputService = game:GetService("UserInputService")
 
 local Rules = require(ReplicatedStorage.Shared.Rules)
 local startEvent = ReplicatedStorage:WaitForChild("Start") :: RemoteEvent
@@ -32,8 +34,8 @@ background.Parent = gui
 local status = Instance.new("TextLabel")
 status.Name = "Status"
 status.AnchorPoint = Vector2.new(0.5, 0)
-status.Position = UDim2.fromScale(0.5, 0.03)
-status.Size = UDim2.fromScale(0.9, 0.08)
+status.Position = UDim2.fromScale(0.5, 0.01)
+status.Size = UDim2.fromScale(0.9, 0.09)
 status.BackgroundTransparency = 1
 status.TextColor3 = Color3.new(1, 1, 1)
 status.TextScaled = true
@@ -42,9 +44,9 @@ status.Parent = gui
 
 local field = Instance.new("Frame")
 field.Name = "Field"
-field.AnchorPoint = Vector2.new(0.5, 0.5)
-field.Position = UDim2.fromScale(0.5, 0.48)
-field.Size = UDim2.fromScale(0.9, 0.68)
+field.AnchorPoint = Vector2.new(0.5, 1)
+field.Position = UDim2.fromScale(0.5, 0.98)
+field.Size = UDim2.fromScale(0.94, 0.86)
 field.BackgroundTransparency = 1
 field.Parent = gui
 local square = Instance.new("UIAspectRatioConstraint")
@@ -74,9 +76,9 @@ end
 
 local play = Instance.new("TextButton")
 play.Name = "Play"
-play.AnchorPoint = Vector2.new(0.5, 1)
-play.Position = UDim2.fromScale(0.5, 0.97)
-play.Size = UDim2.fromScale(0.4, 0.1)
+play.AnchorPoint = Vector2.new(0.5, 0.5)
+play.Position = UDim2.fromScale(0.5, 0.55)
+play.Size = UDim2.fromOffset(220, 72)
 play.BackgroundColor3 = LIT
 play.TextColor3 = Color3.fromRGB(12, 20, 24)
 play.TextSize = 28
@@ -90,6 +92,10 @@ play.Parent = gui
 local function draw(state)
 	local playing = state.phase == "playing"
 	play.Visible = not playing
+	field.Visible = playing
+	if UserInputService.GamepadEnabled then
+		GuiService.SelectedObject = if playing then cells[13] else play
+	end
 	status.Text = if playing then `{state.caught} / {Rules.GOAL}     Lives {state.lives}` else TITLES[state.phase]
 	for index, cell in cells do
 		cell.BackgroundColor3 = if playing and index == state.target then LIT else DARK

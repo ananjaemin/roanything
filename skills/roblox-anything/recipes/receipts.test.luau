@@ -1,0 +1,52 @@
+-- Copy to tests/receipts.luau
+local Receipts = require("../src/server/Receipts")
+
+local function shop()
+	local data = { coins = 0, receipts = {} }
+	local shop = { data = data, online = true, saves = true }
+	shop.deps = {
+		load = function()
+			return if shop.online then data else nil
+		end,
+		grants = {
+			[1] = function(save)
+				save.coins += 100
+			end,
+		},
+		save = function()
+			return shop.saves
+		end,
+	}
+	function shop.buy(id, product)
+		return Receipts.process({ PlayerId = 7, ProductId = product or 1, PurchaseId = id }, shop.deps)
+	end
+	return shop
+end
+
+return {
+	["the same purchase is granted once"] = function()
+		local s = shop()
+		assert(s.buy("a") and s.buy("a") and s.data.coins == 100)
+	end,
+	["two purchases are both granted"] = function()
+		local s = shop()
+		assert(s.buy("a") and s.buy("b") and s.data.coins == 200)
+	end,
+	["a failed save is tried again without granting twice"] = function()
+		local s = shop()
+		s.saves = false
+		assert(not s.buy("a"))
+		s.saves = true
+		assert(s.buy("a") and s.data.coins == 100)
+	end,
+	["a player who is not loaded gets it later"] = function()
+		local s = shop()
+		s.online = false
+		assert(not s.buy("a") and s.data.coins == 0)
+		s.online = true
+		assert(s.buy("a") and s.data.coins == 100)
+	end,
+	["unknown products are not marked as granted"] = function()
+		assert(not shop().buy("a", 999))
+	end,
+}

@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync, writeFileSync, chmodSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { run } from "./project.mjs";
+import { parse, run } from "./project.mjs";
 
 const HOME = join(homedir(), ".roblox-anything", "tools");
 const EXE = process.platform === "win32" ? ".exe" : "";
@@ -87,7 +87,10 @@ export async function ensureTools() {
 			rmSync(temp, { recursive: true, force: true });
 		}
 	}
-	if (!existsSync(TYPES.path)) writeFileSync(TYPES.path, await download(TYPES.url, TYPES.hash));
+	if (!existsSync(TYPES.path)) {
+		writeFileSync(`${TYPES.path}.part`, await download(TYPES.url, TYPES.hash));
+		renameSync(`${TYPES.path}.part`, TYPES.path);
+	}
 	return paths;
 }
 
@@ -106,7 +109,8 @@ export function findStudio() {
 	return found ? { studio: found, mcp: join(found, "..", "StudioMCP.exe") } : null;
 }
 
-export async function setup() {
+export async function setup(args) {
+	parse(args, {});
 	await ensureTools();
 	console.log(`Luau tools ready in ${HOME}`);
 	const studio = findStudio();

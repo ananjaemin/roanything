@@ -25,7 +25,13 @@ return {
 		Rules.step(state, SECONDS)
 	end,
 	act = Rules.tap,
-	-- every: steps between actions. win: lowest and highest acceptable win rate.
+	-- Optional. What "sim --bot beginner --seed 7" prints after each action.
+	describe = function(state)
+		return `caught {state.caught}, lives {state.lives}, {string.format("%.1f", state.timeLeft)}s left`
+	end,
+	-- Optional. Each of these gets a bot that does nothing else and should almost never win.
+	spam = { ["taps the middle"] = 13 },
+	-- every: steps between actions. win: lowest and highest acceptable win rate, from 0 to 1.
 	bots = {
 		{ name = "does nothing", every = 1, win = { 0, 0 }, think = function() return nil end },
 		{ name = "taps anywhere", every = 3, win = { 0, 0.02 }, think = function() return math.random(1, Rules.CELLS) end },

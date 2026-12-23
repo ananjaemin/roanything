@@ -1,12 +1,11 @@
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
-import { basename, dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const PACKAGE = join(dirname(fileURLToPath(import.meta.url)), "..");
+import { basename, join, resolve } from "node:path";
+import { PACKAGE, parse } from "./project.mjs";
 
 export async function init(args) {
-	if (!args[0] || args[0].startsWith("-")) throw new Error("Usage: roblox-anything init <folder>");
-	const target = resolve(args[0]);
+	const [folder] = parse(args, {}, 1).words;
+	if (!folder) throw new Error("Usage: roblox-anything init <folder>");
+	const target = resolve(folder);
 	if (existsSync(target) && readdirSync(target).length > 0) throw new Error(`Folder is not empty: ${target}`);
 	mkdirSync(target, { recursive: true });
 	cpSync(join(PACKAGE, "template"), target, { recursive: true });
@@ -25,7 +24,7 @@ export async function init(args) {
 	console.log(`Created ${target}
 
 Next:
-  cd ${args[0]}
+  cd ${folder}
   roblox-anything check
   roblox-anything sim
 

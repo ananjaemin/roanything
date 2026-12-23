@@ -2,7 +2,7 @@
 
 [한국어](README.ko.md)
 
-Tell your coding agent what Roblox game you want. This toolkit gives it a way to build the game and **prove that it works**: code checks, bots that measure difficulty, and playtests with real clicks in Roblox Studio.
+Tell your coding agent what Roblox game you want. This toolkit gives it a way to build the game and **prove that it works**: code checks, bots that measure difficulty, and playtests in Roblox Studio with real clicks, touch, phone screens and several players.
 
 It is free, runs on your own machine, and works with Claude Code, Codex and other agents that can run commands. There is no server and no account to create.
 
@@ -16,11 +16,14 @@ You need [Node.js](https://nodejs.org) 22 or newer. For playtests you also need 
 git clone https://github.com/ananjaemin/roblox-anything.git
 cd roblox-anything
 npm link
+cd ..
 
 roblox-anything setup
 roblox-anything init my-game
 cd my-game
 ```
+
+If Windows PowerShell refuses to run `npm` or `roblox-anything`, use the Command Prompt instead.
 
 Open `my-game` in your coding agent and describe your game, for example: *"Make a 2-player game where one player holds the map and the other walks the maze."*
 
@@ -34,19 +37,21 @@ The new project contains a small working example (catch the firefly) and instruc
 | `setup` | Downloads the pinned Luau tools and looks for Roblox Studio |
 | `check` | Format, lint, types, safety rules, rule tests, build. `--fix` formats the code |
 | `sim` | Bots play hundreds of rounds in seconds, without Studio. Fails when a bot wins more or less often than you wanted |
-| `play` | Opens the game in its own Studio window, runs your playtest script with real clicks and keys, takes screenshots, and fails on any error in the game's log |
-| `report` | Puts the results and screenshots on one HTML page and marks results that are older than the code |
+| `play` | Opens the game in its own Studio window and runs your playtest scripts. Fails on any error in the game's log |
+| `report` | Puts results and screenshots on one HTML page. Fails when something did not run, did not pass, or is older than the code |
 
 Example output of `sim`:
 
 ```
-500 games per bot
-bot             wins   wanted      seconds
-does nothing      0%   0%-0%            7   ok
-taps anywhere     0%   0%-2%            3   ok
-beginner         37%   20%-60%         14   ok
-practiced        90%   70%-98%         11   ok
+bot                    wins   likely      wanted      seconds
+does nothing             0%   0%-1%       0%-0%            7   ok
+taps anywhere            0%   0%-1%       0%-2%            3   ok
+beginner                37%   33%-41%     20%-60%         14   ok
+practiced               90%   87%-92%     70%-98%         11   ok
+only taps the middle     0%   0%-1%       0%-10%           1   ok
 ```
+
+"Likely" is where the true win rate probably is, given the number of games. When a bot misses its range, `sim` names one round and `--bot` with `--seed` replays it step by step. `--fresh` uses rounds that were not used while tuning.
 
 ## Playtests
 
@@ -55,13 +60,24 @@ practiced        90%   70%-98%         11   ok
 A playtest is a short script in `play/`:
 
 ```js
-export default async function ({ client, click, waitFor, shot }) {
-	await click("LocalPlayer.PlayerGui.Game.Play");
-	await waitFor("round started", async () =>
-		(await client(`return game.Players.LocalPlayer.PlayerGui.Game:GetAttribute("Phase")`)).includes("playing"));
-	await shot("playing");
+export const players = 2;
+
+export default async function ({ player, waitFor, expect }) {
+	const caught = (number) =>
+		player(number).client(`return game.Players.LocalPlayer.PlayerGui.Game:GetAttribute("Caught")`);
+
+	await player(1).click("LocalPlayer.PlayerGui.Game.Play");
+	await waitFor("player 1 starts at zero", async () => (await caught(1)) === 0);
+	expect((await caught(2)) === 0, "player 2 has no points");
 }
 ```
+
+- `click`, `tap` and `key` act like a player. `client` and `server` read the game's state.
+- `export const device = "iphone_13"` plays on a simulated phone, and `checkLayout()` finds buttons that are too small, overlapping, off the screen or under the chat window.
+- With several players, `leave()` and `join()` test someone quitting or arriving late.
+- `attackRemotes()` sends broken values and bursts to the server, as a cheater would.
+
+The example project has scripts for one player, two players and a phone. All functions are listed in [SKILL.md](skills/roblox-anything/SKILL.md).
 
 These scripts run on your computer with your permissions, like any test file. Only run ones you trust.
 
@@ -69,14 +85,17 @@ These scripts run on your computer with your permissions, like any test file. On
 
 - Whether the game is fun. Let people play it.
 - How it feels by touch on a real phone, or with many players at once.
-- Whether the code is secure. The safety rules catch common mistakes, not every one.
+- Whether the code is secure. The safety rules and `attackRemotes` catch common mistakes, not every one.
+- Whether purchases work. Roblox's own purchase window cannot be clicked by a script.
 
 It does not publish games, spend Robux or touch your account.
 
 ## Development
 
 ```sh
-npm test
+npm test                                # the tool itself
+npm run bugs                            # plants bugs in the example game: are they caught?
+node test/planted-bugs.mjs play         # the same in Roblox Studio
 ```
 
 The tool has no npm dependencies. `setup` downloads [Rojo](https://github.com/rojo-rbx/rojo), [Lune](https://github.com/lune-org/lune), [luau-lsp](https://github.com/JohnnyMorganz/luau-lsp), [selene](https://github.com/Kampfkarren/selene) and [StyLua](https://github.com/JohnnyMorganz/StyLua) from their own GitHub releases into `~/.roblox-anything` and verifies their checksums. They keep their own licenses.

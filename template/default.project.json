@@ -5,6 +5,8 @@
 		"ReplicatedStorage": { "Shared": { "$path": "src/shared" } },
 		"ServerScriptService": { "Server": { "$path": "src/server" } },
 		"StarterPlayer": { "StarterPlayerScripts": { "Client": { "$path": "src/client" } } },
+		"StarterGui": { "$properties": { "ScreenOrientation": "Sensor" } },
+		"TextChatService": { "$properties": { "ChatVersion": "TextChatService" } },
 		"Players": { "$properties": { "CharacterAutoLoads": false } }
 	}
 }

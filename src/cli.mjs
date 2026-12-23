@@ -10,9 +10,12 @@ const HELP = `roblox-anything <command>
   init <folder>        Create a game project with an example game and agent instructions
   setup                Download the pinned Luau tools and look for Roblox Studio
   check [--fix]        Format, lint, types, safety rules, rule tests, build
-  sim [--games N]      Let bots play thousands of rounds without Studio and check the difficulty
+  sim                  Let bots play hundreds of rounds without Studio and check the difficulty
+      --games N        Rounds per bot
+      --fresh          Use rounds that were not used while tuning
+      --bot B --seed N Show one round step by step
   play [name] [--keep] Run play/*.mjs in real Roblox Studio with clicks, screenshots and error logs
-  report               Put the latest results on one HTML page
+  report               Put the latest results on one HTML page. Fails unless everything passed and is current
 
 Run check, sim, play and report inside a project folder.`;
 

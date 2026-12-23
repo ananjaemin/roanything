@@ -1,15 +1,18 @@
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
+import { VERSION } from "./project.mjs";
 
 // Minimal MCP client for the server that ships with Roblox Studio (JSON-RPC, one message per line).
 export class StudioMcp {
 	#child;
 	#next = 1;
 	#waiting = new Map();
+	#closed = null;
 
 	constructor(command) {
 		this.#child = spawn(command, [], { stdio: ["pipe", "pipe", "ignore"], windowsHide: true });
 		const fail = (error) => {
+			this.#closed ??= error;
 			for (const { reject } of this.#waiting.values()) reject(error);
 			this.#waiting.clear();
 		};
@@ -36,6 +39,7 @@ export class StudioMcp {
 	}
 
 	#request(method, params, seconds = 150) {
+		if (this.#closed) return Promise.reject(this.#closed);
 		const id = this.#next++;
 		return new Promise((resolve, reject) => {
 			const timer = setTimeout(() => {
@@ -55,13 +59,13 @@ export class StudioMcp {
 		await this.#request("initialize", {
 			protocolVersion: "2025-06-18",
 			capabilities: {},
-			clientInfo: { name: "roblox-anything", version: "0.1.0" },
+			clientInfo: { name: "roblox-anything", version: VERSION },
 		}, 30);
 		this.#send({ method: "notifications/initialized" });
 	}
 
-	async call(name, args = {}) {
-		const result = await this.#request("tools/call", { name, arguments: args });
+	async call(name, args = {}, seconds) {
+		const result = await this.#request("tools/call", { name, arguments: args }, seconds);
 		const text = result.content.filter((part) => part.type === "text").map((part) => part.text).join("\n");
 		if (result.isError) throw new Error(`${name}: ${text}`);
 		return { text, image: result.content.find((part) => part.type === "image") };
