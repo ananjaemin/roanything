@@ -1,0 +1,170 @@
+<div align="center">
+
+<img src="docs/banner.svg" width="100%" alt="RoAnything">
+
+<p><a href="README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.zh-CN.md">简体中文</a> · <b>日本語</b></p>
+
+<p>コーディングエージェントが Roblox ゲームを作り、<b>ちゃんと動くことまで自分で確かめる</b>ための、無料のオープンソースツールです。</p>
+
+<p>
+<a href="https://github.com/ananjaemin/roanything/actions/workflows/test.yml"><img src="https://github.com/ananjaemin/roanything/actions/workflows/test.yml/badge.svg" alt="test"></a>
+<img src="https://img.shields.io/badge/Node.js-22%2B-339933?logo=nodedotjs&logoColor=white" alt="Node.js 22+">
+<img src="https://img.shields.io/badge/npm_dependencies-0-ffd65c" alt="0 npm dependencies">
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
+</p>
+
+<p><a href="#はじめかた">はじめかた</a> · <a href="#しくみ">しくみ</a> · <a href="#何を確かめるか">何を確かめるか</a> · <a href="#プレイテスト">プレイテスト</a> · <a href="#できないこと">できないこと</a></p>
+
+</div>
+
+## 一文から生まれたゲーム
+
+> **1人が地図を持ち、もう1人が迷路を歩く2人用ゲームを作って。**
+
+エージェントに渡したのは、この一文と新しい RoAnything プロジェクトだけです。エージェントがルールを書き、ボットで難易度を調整し、Roblox Studio で2人プレイとスマホ画面までテストしました。下はそのときのスクリーンショットです。
+
+<table>
+<tr>
+<td width="50%"><img src="docs/maze-map.jpg" width="100%" alt="地図を持つプレイヤーの画面"></td>
+<td width="50%"><img src="docs/maze-walk.jpg" width="100%" alt="迷路を歩くプレイヤーの画面"></td>
+</tr>
+<tr>
+<td align="center">プレイヤー1は地図と落とし穴を見ながら道を照らします</td>
+<td align="center">プレイヤー2は暗い迷路を歩きます</td>
+</tr>
+</table>
+
+## はじめかた
+
+[Node.js](https://nodejs.org) 22 以降が必要です。プレイテストには [Roblox Studio](https://create.roblox.com) も必要です。
+
+```sh
+git clone https://github.com/ananjaemin/roanything.git
+cd roanything
+npm link
+cd ..
+
+roanything setup
+roanything init my-game
+```
+
+Claude Code や Codex など、コマンドを実行できるエージェントで `my-game` を開き、作りたいゲームを伝えてください。新しいプロジェクトには、小さなサンプルゲーム（ホタルをつかまえる）とエージェント向けの説明が入っています。
+
+> [!TIP]
+> Windows PowerShell で `npm` や `roanything` を実行できない場合は、コマンドプロンプト（cmd）を使ってください。
+
+## しくみ
+
+```mermaid
+flowchart TB
+    you(["あなた<br>一文"]) --> agent["コーディングエージェント<br>+ RoAnything スキル"]
+    agent -->|作成| game["my-game<br>ルール、サーバー、クライアント"]
+    game --> cli
+    subgraph cli [roanything]
+        direction LR
+        check["check<br>lint、型、テスト、ビルド"] --> sim["sim<br>ボットがルール通りにプレイ"] --> play["play<br>本物の Roblox Studio"] --> report["report<br>HTML 1ページ"]
+    end
+    cli -->|すべて合格| done(["自分で遊んでみる"])
+    cli -->|どれか失敗| fix["エージェントが直して<br>もう一度実行"]
+```
+
+ゲームのルールは、Roblox のサービスを使わない純粋な Luau で書きます。そのため、プレイヤーが遊ぶのと同じコードをテストとボットがそのまま実行できます。
+
+```text
+my-game/
+├─ src/shared/    ゲームのルール。Roblox、テスト、ボットで共有
+├─ src/server/    ゲームの状態を管理し、プレイヤーから届く値を検査
+├─ src/client/    状態を描画し、入力を送信
+├─ tests/         ルールのテスト。check が実行
+├─ sim/           ボットと目標の勝率。sim が実行
+├─ play/          プレイテストのスクリプト。play が実行
+└─ .roanything/   結果、スクリーンショット、report.html
+```
+
+## 何を確かめるか
+
+エージェントは、起動すらしないゲームでも「できました」と言うことがよくあります。ここではすべての段階に合格する必要があります。実行していないもの、失敗したもの、コードより古い結果が一つでもあれば `report` は失敗します。
+
+| コマンド | 確かめること | 方法 |
+|---|---|---|
+| **`check`** | コードに問題はないか？ | フォーマット、lint、型、安全ルール、ルールのテスト、ビルド。`--fix` でフォーマットを直します |
+| **`sim`** | 簡単すぎたり難しすぎたりしないか？ | Studio なしで、ボットが数秒で数百回プレイします。勝率が決めた範囲を外れると失敗します |
+| **`play`** | プレイヤーが本当に遊べるか？ | 専用の Roblox Studio ウィンドウで、プレイヤーと同じようにクリックやタップをします。ゲームのログにエラーがあれば失敗します |
+| **`report`** | 証拠を見られるか？ | 結果とスクリーンショットを1つの HTML ページにまとめます |
+
+`init <フォルダー>` はプロジェクトを作り、`setup` は必要なツールをダウンロードします。
+
+<p align="center"><img src="docs/demo.svg" width="760" alt="roanything check, sim, play, report"></p>
+
+ツール自体もテストしています。サンプルゲームにわざと33個のバグを仕込みます。二重に付与される購入、チャット欄に隠れたボタン、誰かが抜けると止まるサーバーなどです。直近の全体テストでは33個すべてを見つけました。 [バグの一覧](test/planted-bugs.mjs)
+
+## プレイテスト
+
+`play` は Roblox Studio に内蔵された MCP サーバーを使います。最初に一度だけ有効にしてください。Studio にログインし、Assistant の設定から **MCP Servers** を開いて、**Studio as MCP server** をオンにします。
+
+> [!IMPORTANT]
+> 同時にプロンプトのデータ共有がオンになることがあります。不要な場合はその設定も確認してください。
+
+プレイテストは短いスクリプトで、エージェントが代わりに書きます。
+
+```js
+export const players = 2;
+
+export default async function ({ player, waitFor, expect }) {
+	const caught = (number) =>
+		player(number).client(`return game.Players.LocalPlayer.PlayerGui.Game:GetAttribute("Caught")`);
+
+	await player(1).click("LocalPlayer.PlayerGui.Game.Play");
+	await waitFor("player 1 starts at zero", async () => (await caught(1)) === 0);
+	expect((await caught(2)) === 0, "player 2 has no points");
+}
+```
+
+- **複数人:** `players = 2`、`leave()`、`join()` で途中退出や途中参加をテストします
+- **スマホ:** `device = "iphone_13"` で縦画面でも横画面でもタッチ操作でプレイします
+- **画面の配置:** `checkLayout()` が、小さすぎる、重なっている、画面外にある、チャット欄に隠れているボタンを見つけます
+- **チート:** `attackRemotes()` が不正な値をサーバーに大量に送ります
+
+すべての機能は [SKILL.md](skills/roanything/SKILL.md) にあります。スクリプトはあなたのパソコンであなたの権限で動くので、信頼できるものだけを実行してください。
+
+## できないこと
+
+RoAnything では分からないことです。
+
+- **面白さ。** 人に遊んでもらってください。
+- **実機のスマホと満員のサーバー。** タッチは模擬操作で、3人以上の同時プレイはまだテストしていません。
+- **セキュリティ。** よくあるミスは見つけますが、すべてではありません。
+- **購入。** Roblox の購入画面はスクリプトでは押せません。
+
+ゲームの公開、Robux の使用、アカウントの変更は行いません。
+
+> [!NOTE]
+> **初期バージョンです。** Windows 11 ではすべての機能をテストしています。Apple シリコンの macOS では `check` と `sim` を自動でテストしていますが、`play` はまだ試していません。
+
+## 開発
+
+このリポジトリの構成です。
+
+```text
+roanything/
+├─ bin/           コマンドの入り口
+├─ src/           コマンドごとに1ファイルと、Studio との接続
+├─ src/luau/      ゲーム、テスト、ボットの中で動く Luau
+├─ skills/        エージェント向けの説明と、セーブと購入の見本
+├─ template/      init がコピーするプロジェクト。ホタルをつかまえる
+└─ test/          ツール自体のテストと、わざと仕込むバグ
+```
+
+```sh
+npm test                                # ツール自体のテスト
+npm run bugs                            # バグを仕込んで見つけられるか確認
+node test/planted-bugs.mjs play         # 同じテストを Roblox Studio で
+```
+
+npm の依存パッケージはありません。`setup` は [Rojo](https://github.com/rojo-rbx/rojo)、[Lune](https://github.com/lune-org/lune)、[luau-lsp](https://github.com/JohnnyMorganz/luau-lsp)、[selene](https://github.com/Kampfkarren/selene)、[StyLua](https://github.com/JohnnyMorganz/StyLua) を各プロジェクトの GitHub リリースから `~/.roanything` にダウンロードし、チェックサムを検証します。ライセンスはそれぞれのものに従います。
+
+## ライセンス
+
+[MIT](LICENSE) です。このツールで作ったゲームは、サンプルコードを元にした部分も含めて、作った人のものです。
+
+[Game-Anything](https://github.com/HKUDS/Game-Anything) から着想を得ましたが、コードは使っていません。Roblox Corporation とは無関係で、承認も受けていない独立したプロジェクトです。

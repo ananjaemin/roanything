@@ -1,16 +1,42 @@
-# RoAnything
+<div align="center">
 
-[한국어](README.ko.md)
+<img src="docs/banner.svg" width="100%" alt="RoAnything">
 
-Tell your coding agent what Roblox game you want. This toolkit gives it a way to build the game and **prove that it works**: code checks, bots that measure difficulty, and playtests in Roblox Studio with real clicks, touch, phone screens and several players.
+<p><b>English</b> · <a href="README.ko.md">한국어</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a></p>
 
-It is free, runs on your own machine, and works with Claude Code, Codex and other agents that can run commands. There is no server and no account to create.
+<p>Free, open-source toolkit that lets your coding agent build a Roblox game <b>and prove that it works</b>.</p>
 
-> Early version. Everything is tested on Windows 11. On macOS with Apple silicon, `check` and `sim` are tested automatically, but `play` has not been tried.
+<p>
+<a href="https://github.com/ananjaemin/roanything/actions/workflows/test.yml"><img src="https://github.com/ananjaemin/roanything/actions/workflows/test.yml/badge.svg" alt="test"></a>
+<img src="https://img.shields.io/badge/Node.js-22%2B-339933?logo=nodedotjs&logoColor=white" alt="Node.js 22+">
+<img src="https://img.shields.io/badge/npm_dependencies-0-ffd65c" alt="0 npm dependencies">
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
+</p>
 
-## Start
+<p><a href="#quick-start">Quick start</a> · <a href="#how-it-works">How it works</a> · <a href="#what-it-checks">What it checks</a> · <a href="#playtests">Playtests</a> · <a href="#limits">Limits</a></p>
 
-You need [Node.js](https://nodejs.org) 22 or newer. For playtests you also need [Roblox Studio](https://create.roblox.com).
+</div>
+
+## Made from one sentence
+
+> **Make a 2-player game where one player holds the map and the other walks the maze.**
+
+An agent got this sentence and a new RoAnything project. It wrote the rules, balanced the maze with bots, and tested it in Roblox Studio with two players and on a phone screen. These are screenshots from its own playtest.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/maze-map.jpg" width="100%" alt="The map holder's screen"></td>
+<td width="50%"><img src="docs/maze-walk.jpg" width="100%" alt="The walker's screen"></td>
+</tr>
+<tr>
+<td align="center">Player 1 sees the map and the pits, and lights the way</td>
+<td align="center">Player 2 walks the dark maze</td>
+</tr>
+</table>
+
+## Quick start
+
+You need [Node.js](https://nodejs.org) 22 or newer, and [Roblox Studio](https://create.roblox.com) for playtests.
 
 ```sh
 git clone https://github.com/ananjaemin/roanything.git
@@ -20,44 +46,66 @@ cd ..
 
 roanything setup
 roanything init my-game
-cd my-game
 ```
 
-If Windows PowerShell refuses to run `npm` or `roanything`, use the Command Prompt instead.
+Open `my-game` in Claude Code, Codex or another agent that can run commands, and say what game you want. The project starts with a small working example, catch the firefly, and instructions for the agent.
 
-Open `my-game` in your coding agent and describe your game, for example: *"Make a 2-player game where one player holds the map and the other walks the maze."*
+> [!TIP]
+> If Windows PowerShell refuses to run `npm` or `roanything`, use the Command Prompt.
 
-The new project contains a small working example (catch the firefly) and instructions for the agent.
+## How it works
 
-## Commands
-
-| Command | What it does |
-|---|---|
-| `init <folder>` | Creates a project with an example game and agent instructions |
-| `setup` | Downloads the pinned Luau tools and looks for Roblox Studio |
-| `check` | Format, lint, types, safety rules, rule tests, build. `--fix` formats the code |
-| `sim` | Bots play hundreds of rounds in seconds, without Studio. Fails when a bot wins more or less often than you wanted |
-| `play` | Opens the game in its own Studio window and runs your playtest scripts. Fails on any error in the game's log |
-| `report` | Puts results and screenshots on one HTML page. Fails when something did not run, did not pass, or is older than the code |
-
-Example output of `sim`:
-
-```
-bot                    wins   likely      wanted      seconds
-does nothing             0%   0%-1%       0%-0%            7   ok
-taps anywhere            0%   0%-1%       0%-2%            3   ok
-beginner                37%   33%-41%     20%-60%         14   ok
-practiced               90%   87%-92%     70%-98%         11   ok
-only taps the middle     0%   0%-1%       0%-10%           1   ok
+```mermaid
+flowchart TB
+    you(["You<br>one sentence"]) --> agent["Coding agent<br>+ RoAnything skill"]
+    agent -->|writes| game["my-game<br>rules, server, client"]
+    game --> cli
+    subgraph cli [roanything]
+        direction LR
+        check["check<br>lint, types, tests, build"] --> sim["sim<br>bots play the rules"] --> play["play<br>real Roblox Studio"] --> report["report<br>one HTML page"]
+    end
+    cli -->|all passed| done(["You play it"])
+    cli -->|something failed| fix["The agent fixes it<br>and runs it again"]
 ```
 
-"Likely" is where the true win rate probably is, given the number of games. When a bot misses its range, `sim` names one round and `--bot` with `--seed` replays it step by step. `--fresh` uses rounds that were not used while tuning.
+The game rules are plain Luau without any Roblox services. That is why tests and bots can run the same code that players get.
+
+```text
+my-game/
+├─ src/shared/    game rules, shared by Roblox, the tests and the bots
+├─ src/server/    owns the game state and checks everything players send
+├─ src/client/    draws the state and sends input
+├─ tests/         rule tests, run by check
+├─ sim/           bots and the win rates you want, run by sim
+├─ play/          playtest scripts, run by play
+└─ .roanything/   results, screenshots and report.html
+```
+
+## What it checks
+
+Agents often say "done" when a game does not even start. Here each step has to pass, and `report` fails when something did not run, did not pass, or is older than the code.
+
+| Command | Question it answers | How |
+|---|---|---|
+| **`check`** | Is the code sound? | Format, lint, types, safety rules, rule tests and build. `--fix` formats the code |
+| **`sim`** | Is it too easy or too hard? | Bots play hundreds of rounds in seconds, without Studio. Fails when a bot wins more or less often than you wanted |
+| **`play`** | Does it work for players? | Clicks and taps through the game like a player, in its own Roblox Studio window. Fails on any error in the game's log |
+| **`report`** | Can I see the proof? | Results and screenshots on one HTML page |
+
+`init <folder>` creates a project, and `setup` downloads the tools it needs.
+
+<p align="center"><img src="docs/demo.svg" width="760" alt="roanything check, sim, play, report"></p>
+
+To test the toolkit itself, we plant 33 bugs in the example game, such as a double-paid purchase, a button under the chat window or a crash when someone leaves. The last full run caught all 33. [See the bugs](test/planted-bugs.mjs)
 
 ## Playtests
 
-`play` uses the MCP server built into Roblox Studio. Turn it on once: log in to Studio, open the Assistant settings, then **MCP Servers**, and turn on **Studio as MCP server**. Studio may turn on data sharing for prompts at the same time. Check that setting if you do not want it.
+`play` uses the MCP server built into Roblox Studio. Turn it on once: log in to Studio, open the Assistant settings, then **MCP Servers**, and turn on **Studio as MCP server**.
 
-A playtest is a short script in `play/`:
+> [!IMPORTANT]
+> Studio may turn on data sharing for prompts at the same time. Check that setting if you do not want it.
+
+A playtest is a short script. Your agent writes them for you:
 
 ```js
 export const players = 2;
@@ -72,33 +120,48 @@ export default async function ({ player, waitFor, expect }) {
 }
 ```
 
-- `click`, `tap` and `key` act like a player. `client` and `server` read the game's state.
-- `export const device = "iphone_13"` plays on a simulated phone, and `checkLayout()` finds buttons that are too small, overlapping, off the screen or under the chat window.
-- With several players, `leave()` and `join()` test someone quitting or arriving late.
-- `attackRemotes()` sends broken values and bursts to the server, as a cheater would.
+- **Several players:** `players = 2`, `leave()` and `join()` test quitting and arriving late
+- **Phones:** `device = "iphone_13"` plays by touch, upright or sideways
+- **Layout:** `checkLayout()` finds buttons that are too small, overlapping, off the screen or under the chat window
+- **Cheaters:** `attackRemotes()` sends broken values and bursts to the server
 
-The example project has scripts for one player, two players and a phone. All functions are listed in [SKILL.md](skills/roanything/SKILL.md).
+All functions are in [SKILL.md](skills/roanything/SKILL.md). These scripts run on your computer with your permissions, so only run ones you trust.
 
-These scripts run on your computer with your permissions, like any test file. Only run ones you trust.
+## Limits
 
-## What it cannot tell you
+RoAnything cannot tell you about:
 
-- Whether the game is fun. Let people play it.
-- How it feels by touch on a real phone, or with many players at once.
-- Whether the code is secure. The safety rules and `attackRemotes` catch common mistakes, not every one.
-- Whether purchases work. Roblox's own purchase window cannot be clicked by a script.
+- **Fun.** Let people play it.
+- **Real phones and full servers.** Touch is simulated, and three or more players at once are not tested yet.
+- **Security.** It catches common mistakes, not every one.
+- **Purchases.** A script cannot click Roblox's own purchase window.
 
 It does not publish games, spend Robux or touch your account.
 
+> [!NOTE]
+> **Early version.** Everything is tested on Windows 11. On macOS with Apple silicon, `check` and `sim` are tested automatically, but `play` has not been tried.
+
 ## Development
+
+How this repository is laid out:
+
+```text
+roanything/
+├─ bin/           starts the command
+├─ src/           one file per command, plus the Studio connection
+├─ src/luau/      Luau that runs inside the game, the tests and the bots
+├─ skills/        instructions for the agent, with recipes for saving and purchases
+├─ template/      the project that init copies: catch the firefly
+└─ test/          tests for the tool, and the planted bugs
+```
 
 ```sh
 npm test                                # the tool itself
-npm run bugs                            # plants bugs in the example game: are they caught?
+npm run bugs                            # plants bugs: are they caught?
 node test/planted-bugs.mjs play         # the same in Roblox Studio
 ```
 
-The tool has no npm dependencies. `setup` downloads [Rojo](https://github.com/rojo-rbx/rojo), [Lune](https://github.com/lune-org/lune), [luau-lsp](https://github.com/JohnnyMorganz/luau-lsp), [selene](https://github.com/Kampfkarren/selene) and [StyLua](https://github.com/JohnnyMorganz/StyLua) from their own GitHub releases into `~/.roanything` and verifies their checksums. They keep their own licenses.
+There are no npm dependencies. `setup` downloads [Rojo](https://github.com/rojo-rbx/rojo), [Lune](https://github.com/lune-org/lune), [luau-lsp](https://github.com/JohnnyMorganz/luau-lsp), [selene](https://github.com/Kampfkarren/selene) and [StyLua](https://github.com/JohnnyMorganz/StyLua) from their own GitHub releases into `~/.roanything` and verifies their checksums. They keep their own licenses.
 
 ## License
 

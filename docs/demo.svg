@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 615" role="img" aria-label="Terminal output of roanything check, sim, play and report">
+<style>g.l{animation:a .25s both}@keyframes a{from{opacity:0}}@media(prefers-reduced-motion:reduce){g.l{animation:none}}</style>
+<rect width="860" height="615" rx="14" fill="#0d1418"/><circle cx="26" cy="24" r="6" fill="#33454a"/><circle cx="46" cy="24" r="6" fill="#33454a"/><circle cx="66" cy="24" r="6" fill="#33454a"/>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="15.5" xml:space="preserve">
+<g class="l" style="animation-delay:0.18s"><text x="26" y="74" xml:space="preserve"><tspan fill="#ffd65c">$ </tspan><tspan fill="#fff" font-weight="700">roanything check</tspan></text></g>
+<g class="l" style="animation-delay:0.51s"><text x="26" y="99" xml:space="preserve"><tspan fill="#6fd08c">ok   </tspan><tspan fill="#d5e0dc">format   lint   types   safety   tests   build</tspan></text></g>
+<g class="l" style="animation-delay:0.85s"><text x="26" y="149" xml:space="preserve"><tspan fill="#ffd65c">$ </tspan><tspan fill="#fff" font-weight="700">roanything sim</tspan></text></g>
+<g class="l" style="animation-delay:1.18s"><text x="26" y="174" xml:space="preserve"><tspan fill="#7f9690">bot                    wins   likely      wanted</tspan></text></g>
+<g class="l" style="animation-delay:1.31s"><text x="26" y="199" xml:space="preserve"><tspan fill="#d5e0dc">does nothing             0%   0%-1%       0%-0%      </tspan><tspan fill="#6fd08c">ok</tspan></text></g>
+<g class="l" style="animation-delay:1.45s"><text x="26" y="224" xml:space="preserve"><tspan fill="#d5e0dc">taps anywhere            0%   0%-1%       0%-2%      </tspan><tspan fill="#6fd08c">ok</tspan></text></g>
+<g class="l" style="animation-delay:1.58s"><text x="26" y="249" xml:space="preserve"><tspan fill="#d5e0dc">beginner                37%   33%-41%     20%-60%    </tspan><tspan fill="#6fd08c">ok</tspan></text></g>
+<g class="l" style="animation-delay:1.71s"><text x="26" y="274" xml:space="preserve"><tspan fill="#d5e0dc">practiced               90%   87%-92%     70%-98%    </tspan><tspan fill="#6fd08c">ok</tspan></text></g>
+<g class="l" style="animation-delay:2.05s"><text x="26" y="324" xml:space="preserve"><tspan fill="#ffd65c">$ </tspan><tspan fill="#fff" font-weight="700">roanything play</tspan></text></g>
+<g class="l" style="animation-delay:2.38s"><text x="26" y="349" xml:space="preserve"><tspan fill="#7f9690">Opening Studio</tspan></text></g>
+<g class="l" style="animation-delay:2.51s"><text x="26" y="374" xml:space="preserve"><tspan fill="#d5e0dc">click Game.Play</tspan></text></g>
+<g class="l" style="animation-delay:2.65s"><text x="26" y="399" xml:space="preserve"><tspan fill="#d5e0dc">saw: round started</tspan></text></g>
+<g class="l" style="animation-delay:2.78s"><text x="26" y="424" xml:space="preserve"><tspan fill="#d5e0dc">saw: 1 caught</tspan></text></g>
+<g class="l" style="animation-delay:2.91s"><text x="26" y="449" xml:space="preserve"><tspan fill="#d5e0dc">sent broken and repeated input to Start, State, Tap</tspan></text></g>
+<g class="l" style="animation-delay:3.04s"><text x="26" y="474" xml:space="preserve"><tspan fill="#d5e0dc">ok: the round survives broken input</tspan></text></g>
+<g class="l" style="animation-delay:3.17s"><text x="26" y="499" xml:space="preserve"><tspan fill="#6fd08c">ok   </tspan><tspan fill="#d5e0dc">one-player   phone-portrait   phone   two-players</tspan></text></g>
+<g class="l" style="animation-delay:3.52s"><text x="26" y="549" xml:space="preserve"><tspan fill="#ffd65c">$ </tspan><tspan fill="#fff" font-weight="700">roanything report</tspan></text></g>
+<g class="l" style="animation-delay:3.85s"><text x="26" y="574" xml:space="preserve"><tspan fill="#6fd08c">ok   </tspan><tspan fill="#d5e0dc">check: Passed   sim: Passed   play: Passed</tspan></text></g>
+</g></svg>

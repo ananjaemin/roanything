@@ -1,0 +1,170 @@
+<div align="center">
+
+<img src="docs/banner.svg" width="100%" alt="RoAnything">
+
+<p><a href="README.md">English</a> · <a href="README.ko.md">한국어</a> · <b>简体中文</b> · <a href="README.ja.md">日本語</a></p>
+
+<p>免费开源的工具包，让你的编程智能体做出 Roblox 游戏，<b>并亲自验证它真的能玩</b>。</p>
+
+<p>
+<a href="https://github.com/ananjaemin/roanything/actions/workflows/test.yml"><img src="https://github.com/ananjaemin/roanything/actions/workflows/test.yml/badge.svg" alt="test"></a>
+<img src="https://img.shields.io/badge/Node.js-22%2B-339933?logo=nodedotjs&logoColor=white" alt="Node.js 22+">
+<img src="https://img.shields.io/badge/npm_dependencies-0-ffd65c" alt="0 npm dependencies">
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
+</p>
+
+<p><a href="#快速开始">快速开始</a> · <a href="#工作原理">工作原理</a> · <a href="#检查什么">检查什么</a> · <a href="#试玩测试">试玩测试</a> · <a href="#局限">局限</a></p>
+
+</div>
+
+## 一句话做出的游戏
+
+> **做一个双人游戏：一个人拿地图，另一个人走迷宫。**
+
+我们只给了智能体这一句话和一个新建的 RoAnything 项目。它写好规则，用机器人调好难度，并在 Roblox Studio 里用两名玩家和手机屏幕完成了测试。下面是它试玩时的截图。
+
+<table>
+<tr>
+<td width="50%"><img src="docs/maze-map.jpg" width="100%" alt="持图玩家的画面"></td>
+<td width="50%"><img src="docs/maze-walk.jpg" width="100%" alt="走迷宫玩家的画面"></td>
+</tr>
+<tr>
+<td align="center">玩家 1 能看到地图和陷阱，负责点亮道路</td>
+<td align="center">玩家 2 在黑暗的迷宫中行走</td>
+</tr>
+</table>
+
+## 快速开始
+
+需要 [Node.js](https://nodejs.org) 22 或更高版本。试玩测试还需要 [Roblox Studio](https://create.roblox.com)。
+
+```sh
+git clone https://github.com/ananjaemin/roanything.git
+cd roanything
+npm link
+cd ..
+
+roanything setup
+roanything init my-game
+```
+
+用 Claude Code、Codex 或其他能运行命令的智能体打开 `my-game`，说出你想要的游戏即可。新项目自带一个可运行的小示例（抓萤火虫）和给智能体的说明。
+
+> [!TIP]
+> 如果 Windows PowerShell 不允许运行 `npm` 或 `roanything`，请改用命令提示符（cmd）。
+
+## 工作原理
+
+```mermaid
+flowchart TB
+    you(["你<br>一句话"]) --> agent["编程智能体<br>+ RoAnything 技能"]
+    agent -->|编写| game["my-game<br>规则、服务器、客户端"]
+    game --> cli
+    subgraph cli [roanything]
+        direction LR
+        check["check<br>lint、类型、测试、构建"] --> sim["sim<br>机器人按规则游玩"] --> play["play<br>真实的 Roblox Studio"] --> report["report<br>一个 HTML 页面"]
+    end
+    cli -->|全部通过| done(["你来试玩"])
+    cli -->|有任何失败| fix["智能体修复后<br>重新运行"]
+```
+
+游戏规则用纯 Luau 编写，不依赖任何 Roblox 服务。因此测试和机器人运行的，就是玩家实际玩到的那份代码。
+
+```text
+my-game/
+├─ src/shared/    游戏规则，Roblox、测试和机器人共用
+├─ src/server/    管理游戏状态，检查玩家发来的一切数据
+├─ src/client/    绘制状态并发送输入
+├─ tests/         规则测试，由 check 运行
+├─ sim/           机器人和你想要的胜率，由 sim 运行
+├─ play/          试玩脚本，由 play 运行
+└─ .roanything/   结果、截图和 report.html
+```
+
+## 检查什么
+
+智能体常常在游戏都打不开的时候就说“完成了”。在这里，每一步都必须通过；只要有检查没运行、没通过，或者结果比代码旧，`report` 就会失败。
+
+| 命令 | 回答的问题 | 方法 |
+|---|---|---|
+| **`check`** | 代码可靠吗？ | 格式、lint、类型、安全规则、规则测试和构建。`--fix` 会修正格式 |
+| **`sim`** | 太简单或太难吗？ | 不需要 Studio，机器人几秒内玩几百局。胜率超出你设定的范围就会失败 |
+| **`play`** | 玩家真的能玩吗？ | 在独立的 Roblox Studio 窗口中像玩家一样点击和触摸。游戏日志中出现任何错误都会失败 |
+| **`report`** | 能看到证据吗？ | 把结果和截图汇总到一个 HTML 页面 |
+
+`init <文件夹>` 用来创建项目，`setup` 用来下载所需工具。
+
+<p align="center"><img src="docs/demo.svg" width="760" alt="roanything check, sim, play, report"></p>
+
+工具本身也要接受测试：我们在示例游戏里故意埋入 33 个 bug，例如重复发放的购买、被聊天窗口挡住的按钮、有人离开时服务器崩溃。最近一次完整测试中，33 个全部被发现。 [查看这些 bug](test/planted-bugs.mjs)
+
+## 试玩测试
+
+`play` 使用 Roblox Studio 内置的 MCP 服务器，只需开启一次：登录 Studio，打开 Assistant 设置，进入 **MCP Servers**，开启 **Studio as MCP server**。
+
+> [!IMPORTANT]
+> Studio 可能会同时开启提示词数据共享。如果不需要，请检查该设置。
+
+试玩测试是一段简短的脚本，由智能体替你编写：
+
+```js
+export const players = 2;
+
+export default async function ({ player, waitFor, expect }) {
+	const caught = (number) =>
+		player(number).client(`return game.Players.LocalPlayer.PlayerGui.Game:GetAttribute("Caught")`);
+
+	await player(1).click("LocalPlayer.PlayerGui.Game.Play");
+	await waitFor("player 1 starts at zero", async () => (await caught(1)) === 0);
+	expect((await caught(2)) === 0, "player 2 has no points");
+}
+```
+
+- **多名玩家:** 用 `players = 2`、`leave()` 和 `join()` 测试中途退出和中途加入
+- **手机:** 用 `device = "iphone_13"` 在横屏或竖屏上触摸操作
+- **界面布局:** `checkLayout()` 会找出太小、重叠、超出屏幕或被聊天窗口挡住的按钮
+- **作弊者:** `attackRemotes()` 会向服务器大量发送错误的数据
+
+全部功能见 [SKILL.md](skills/roanything/SKILL.md)。这些脚本以你的权限在你的电脑上运行，请只运行你信任的脚本。
+
+## 局限
+
+以下几点 RoAnything 无法告诉你：
+
+- **好不好玩。** 需要真人来玩。
+- **真实手机和满员服务器。** 触摸是模拟的，三人以上同时游玩尚未测试。
+- **安全性。** 能发现常见错误，但不是全部。
+- **购买流程。** 脚本无法点击 Roblox 自己的购买窗口。
+
+它不会发布游戏、花费 Robux 或改动你的账号。
+
+> [!NOTE]
+> **早期版本。** 所有功能都在 Windows 11 上测试过。在 Apple 芯片的 macOS 上，`check` 和 `sim` 有自动测试，但 `play` 还没有试过。
+
+## 开发
+
+本仓库的结构：
+
+```text
+roanything/
+├─ bin/           启动命令
+├─ src/           每个命令一个文件，外加与 Studio 的连接
+├─ src/luau/      在游戏、测试和机器人中运行的 Luau
+├─ skills/        给智能体的说明，附存档和购买的示例
+├─ template/      init 复制的项目：抓萤火虫
+└─ test/          工具自身的测试，以及故意埋入的 bug
+```
+
+```sh
+npm test                                # 测试工具本身
+npm run bugs                            # 埋入 bug，看能否发现
+node test/planted-bugs.mjs play         # 在 Roblox Studio 中做同样的测试
+```
+
+没有任何 npm 依赖。`setup` 会从各项目自己的 GitHub 发布页下载 [Rojo](https://github.com/rojo-rbx/rojo)、[Lune](https://github.com/lune-org/lune)、[luau-lsp](https://github.com/JohnnyMorganz/luau-lsp)、[selene](https://github.com/Kampfkarren/selene) 和 [StyLua](https://github.com/JohnnyMorganz/StyLua) 到 `~/.roanything`，并验证校验和。它们各自沿用自己的许可证。
+
+## 许可证
+
+[MIT](LICENSE)。你用它做出的游戏归你所有，包括基于示例代码的部分。
+
+灵感来自 [Game-Anything](https://github.com/HKUDS/Game-Anything)，没有使用其代码。这是一个独立项目，与 Roblox Corporation 没有关联，也未获其认可。

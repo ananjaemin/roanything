@@ -1,12 +1,38 @@
-# RoAnything
+<div align="center">
 
-[English](README.md)
+<img src="docs/banner.svg" width="100%" alt="RoAnything">
 
-만들고 싶은 로블록스 게임을 코딩 에이전트에게 말하면, 이 도구가 게임을 만들고 **실제로 작동하는지 증명**하게 해 줍니다. 코드를 검사하고, 봇으로 난이도를 재고, Roblox Studio에서 클릭과 터치, 휴대폰 화면, 여러 명 접속까지 직접 플레이해 봅니다.
+<p><a href="README.md">English</a> · <b>한국어</b> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a></p>
 
-무료이고 내 컴퓨터에서만 돌아갑니다. Claude Code, Codex처럼 명령을 실행할 수 있는 에이전트에서 쓸 수 있습니다. 별도 서버나 가입은 없습니다.
+<p>코딩 에이전트가 로블록스 게임을 만들고, <b>제대로 돌아가는지 직접 확인까지</b> 하게 해 주는 무료 오픈소스 도구입니다.</p>
 
-> 초기 버전입니다. Windows 11에서는 모든 기능을 시험했습니다. Apple 칩 macOS에서는 `check`와 `sim`만 자동으로 시험하고, `play`는 아직 시험하지 않았습니다.
+<p>
+<a href="https://github.com/ananjaemin/roanything/actions/workflows/test.yml"><img src="https://github.com/ananjaemin/roanything/actions/workflows/test.yml/badge.svg" alt="test"></a>
+<img src="https://img.shields.io/badge/Node.js-22%2B-339933?logo=nodedotjs&logoColor=white" alt="Node.js 22+">
+<img src="https://img.shields.io/badge/npm_dependencies-0-ffd65c" alt="0 npm dependencies">
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
+</p>
+
+<p><a href="#시작하기">시작하기</a> · <a href="#작동-구조">작동 구조</a> · <a href="#무엇을-검사하나">무엇을 검사하나</a> · <a href="#플레이-시험">플레이 시험</a> · <a href="#한계">한계</a></p>
+
+</div>
+
+## 한 문장으로 만든 게임
+
+> **한 명은 지도를 들고 한 명은 미로를 걷는 2인 게임 만들어줘.**
+
+에이전트에게 이 한 문장과 새 RoAnything 프로젝트만 줬습니다. 에이전트가 규칙을 짜고, 봇으로 난이도를 맞추고, Roblox Studio에서 2인 플레이와 휴대폰 화면까지 시험했습니다. 아래는 그때 찍힌 화면입니다.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/maze-map.jpg" width="100%" alt="지도 담당 화면"></td>
+<td width="50%"><img src="docs/maze-walk.jpg" width="100%" alt="미로 담당 화면"></td>
+</tr>
+<tr>
+<td align="center">1번 플레이어는 지도와 함정을 보고 길에 불을 켭니다</td>
+<td align="center">2번 플레이어는 어두운 미로를 걷습니다</td>
+</tr>
+</table>
 
 ## 시작하기
 
@@ -20,61 +46,125 @@ cd ..
 
 roanything setup
 roanything init my-game
-cd my-game
 ```
 
-Windows PowerShell에서 `npm`이나 `roanything` 실행이 막히면 명령 프롬프트(cmd)를 쓰세요.
+Claude Code, Codex처럼 명령을 실행할 수 있는 에이전트에서 `my-game` 폴더를 열고 원하는 게임을 말하면 됩니다. 새 프로젝트에는 작은 예제 게임(반딧불이 잡기)과 에이전트용 안내가 들어 있습니다.
 
-코딩 에이전트에서 `my-game` 폴더를 열고 원하는 게임을 말하세요. 예: *"한 명은 지도를 보고 한 명은 미로를 걷는 2인 게임 만들어줘"*
+> [!TIP]
+> Windows PowerShell에서 `npm`이나 `roanything` 실행이 막히면 명령 프롬프트(cmd)를 쓰세요.
 
-새 프로젝트에는 작은 예제 게임(반딧불이 잡기)과 에이전트용 안내가 들어 있습니다.
+## 작동 구조
 
-## 명령어
+```mermaid
+flowchart TB
+    you(["나<br>한 문장"]) --> agent["코딩 에이전트<br>+ RoAnything 스킬"]
+    agent -->|작성| game["my-game<br>규칙, 서버, 클라이언트"]
+    game --> cli
+    subgraph cli [roanything]
+        direction LR
+        check["check<br>린트, 타입, 테스트, 빌드"] --> sim["sim<br>봇이 규칙대로 플레이"] --> play["play<br>실제 Roblox Studio"] --> report["report<br>HTML 한 장"]
+    end
+    cli -->|모두 통과| done(["직접 플레이해 보기"])
+    cli -->|하나라도 실패| fix["에이전트가 고치고<br>다시 실행"]
+```
 
-| 명령 | 하는 일 |
-|---|---|
-| `init <폴더>` | 예제 게임과 에이전트 안내가 든 프로젝트를 만듭니다 |
-| `setup` | 버전이 고정된 Luau 도구를 내려받고 Roblox Studio를 찾습니다 |
-| `check` | 서식, 린트, 타입, 안전 규칙, 규칙 테스트, 빌드를 검사합니다. `--fix`는 서식을 고칩니다 |
-| `sim` | Studio 없이 봇이 몇 초 만에 수백 판을 합니다. 승률이 정해 둔 범위를 벗어나면 실패합니다 |
-| `play` | 별도 Studio 창에서 게임을 열고 플레이 시험을 실행합니다. 게임 로그에 오류가 있으면 실패합니다 |
-| `report` | 결과와 화면을 HTML 한 장으로 모읍니다. 실행하지 않았거나, 실패했거나, 코드보다 오래된 결과가 있으면 실패합니다 |
+게임 규칙은 Roblox 서비스를 쓰지 않는 순수 Luau로 짭니다. 그래서 플레이어가 하는 게임과 똑같은 코드를 테스트와 봇이 그대로 실행합니다.
 
-## 플레이 시험 준비
+```text
+my-game/
+├─ src/shared/    게임 규칙. Roblox, 테스트, 봇이 함께 씁니다
+├─ src/server/    게임 상태를 관리하고 플레이어가 보낸 값을 검사합니다
+├─ src/client/    상태를 그리고 입력을 보냅니다
+├─ tests/         규칙 테스트. check가 실행합니다
+├─ sim/           봇과 원하는 승률. sim이 실행합니다
+├─ play/          플레이 시험 스크립트. play가 실행합니다
+└─ .roanything/   결과, 화면, report.html
+```
 
-`play`는 Roblox Studio에 내장된 MCP 서버를 씁니다. 처음 한 번만 켜 주세요. Studio에 로그인하고 Assistant 설정의 **MCP Servers**에서 **Studio as MCP server**를 켭니다. 이때 프롬프트 데이터 공유가 함께 켜질 수 있으니, 원하지 않으면 그 설정도 확인하세요.
+## 무엇을 검사하나
 
-시험 내용은 `play/` 폴더의 짧은 스크립트로 씁니다. 예제 프로젝트에 1인용, 2인용, 휴대폰용이 하나씩 있습니다.
+에이전트는 켜지지도 않는 게임을 두고 "완성했습니다"라고 할 때가 많습니다. 여기서는 단계마다 통과해야 하고, 실행하지 않았거나 실패했거나 코드보다 오래된 결과가 있으면 `report`가 실패합니다.
 
-- `click`, `tap`, `key`는 플레이어처럼 조작하고, `client`와 `server`는 게임 상태를 읽습니다.
-- `export const players = 2`로 여러 명이, `export const device = "iphone_13"`으로 휴대폰 화면에서 시험합니다.
-- `checkLayout()`은 너무 작거나, 겹치거나, 화면 밖이거나, 채팅창에 가린 버튼을 찾습니다.
-- 여러 명일 때 `leave()`와 `join()`으로 중간에 나가거나 늦게 들어오는 상황을 시험합니다.
-- `attackRemotes()`는 해커처럼 잘못된 값을 서버에 보냅니다.
+| 명령 | 확인하는 것 | 방법 |
+|---|---|---|
+| **`check`** | 코드에 문제가 없나? | 서식, 린트, 타입, 안전 규칙, 규칙 테스트, 빌드. `--fix`는 서식을 고칩니다 |
+| **`sim`** | 너무 쉽거나 어렵지 않나? | Studio 없이 봇이 몇 초 만에 수백 판을 합니다. 승률이 정해 둔 범위를 벗어나면 실패합니다 |
+| **`play`** | 플레이어가 실제로 할 수 있나? | 별도 Roblox Studio 창에서 플레이어처럼 클릭하고 터치합니다. 게임 로그에 오류가 있으면 실패합니다 |
+| **`report`** | 증거를 볼 수 있나? | 결과와 화면을 HTML 한 장으로 모읍니다 |
+
+`init <폴더>`는 프로젝트를 만들고, `setup`은 필요한 도구를 내려받습니다.
+
+<p align="center"><img src="docs/demo.svg" width="760" alt="roanything check, sim, play, report"></p>
+
+도구 자체도 시험합니다. 예제 게임에 버그 33개를 일부러 심는데, 두 번 지급되는 결제, 채팅창에 가린 버튼, 누가 나가면 멈추는 서버 같은 것들입니다. 마지막 전체 시험에서는 33개를 모두 잡았습니다. [버그 목록](test/planted-bugs.mjs)
+
+## 플레이 시험
+
+`play`는 Roblox Studio에 내장된 MCP 서버를 씁니다. 처음 한 번만 켜 주세요. Studio에 로그인하고 Assistant 설정의 **MCP Servers**에서 **Studio as MCP server**를 켭니다.
+
+> [!IMPORTANT]
+> 이때 프롬프트 데이터 공유가 함께 켜질 수 있으니, 원하지 않으면 그 설정도 확인하세요.
+
+시험은 짧은 스크립트이고, 에이전트가 대신 써 줍니다.
+
+```js
+export const players = 2;
+
+export default async function ({ player, waitFor, expect }) {
+	const caught = (number) =>
+		player(number).client(`return game.Players.LocalPlayer.PlayerGui.Game:GetAttribute("Caught")`);
+
+	await player(1).click("LocalPlayer.PlayerGui.Game.Play");
+	await waitFor("player 1 starts at zero", async () => (await caught(1)) === 0);
+	expect((await caught(2)) === 0, "player 2 has no points");
+}
+```
+
+- **여러 명:** `players = 2`, `leave()`, `join()`으로 중간에 나가거나 늦게 들어오는 상황을 시험합니다
+- **휴대폰:** `device = "iphone_13"`으로 가로와 세로 화면에서 터치로 플레이합니다
+- **화면 배치:** `checkLayout()`이 너무 작거나, 겹치거나, 화면 밖이거나, 채팅창에 가린 버튼을 찾습니다
+- **해커:** `attackRemotes()`가 잘못된 값을 서버에 마구 보냅니다
 
 모든 기능은 [SKILL.md](skills/roanything/SKILL.md)에 있습니다. 이 스크립트는 내 컴퓨터에서 내 권한으로 실행되므로 믿을 수 있는 것만 실행하세요.
 
-## 이 도구가 알려 주지 못하는 것
+## 한계
 
-- 게임이 재미있는지. 사람이 직접 해 봐야 합니다.
-- 실제 휴대폰에서의 터치 느낌과 여러 명이 동시에 할 때의 상태.
-- 코드가 완전히 안전한지. 안전 규칙과 `attackRemotes`는 흔한 실수만 잡습니다.
-- 결제가 되는지. 로블록스 결제창은 스크립트로 누를 수 없습니다.
+RoAnything이 알려 주지 못하는 것입니다.
+
+- **재미.** 사람이 직접 해 봐야 합니다.
+- **실제 휴대폰과 꽉 찬 서버.** 터치는 흉내 낸 것이고, 3명 이상 동시 플레이는 아직 시험하지 않았습니다.
+- **보안.** 흔한 실수는 잡지만 전부 잡지는 못합니다.
+- **결제.** 로블록스 결제창은 스크립트로 누를 수 없습니다.
 
 게임을 게시하거나, Robux를 쓰거나, 계정을 건드리지 않습니다.
 
+> [!NOTE]
+> **초기 버전입니다.** Windows 11에서는 모든 기능을 시험했습니다. Apple 칩 macOS에서는 `check`와 `sim`만 자동으로 시험하고, `play`는 아직 시험하지 않았습니다.
+
 ## 개발
+
+이 레포의 구조입니다.
+
+```text
+roanything/
+├─ bin/           명령을 시작합니다
+├─ src/           명령마다 파일 하나와 Studio 연결
+├─ src/luau/      게임, 테스트, 봇 안에서 도는 Luau
+├─ skills/        에이전트용 안내와 저장·결제 예제
+├─ template/      init이 복사하는 프로젝트. 반딧불이 잡기
+└─ test/          도구 테스트와 일부러 심는 버그
+```
 
 ```sh
 npm test                                # 도구 자체 테스트
-npm run bugs                            # 예제 게임에 버그를 심어 잡아내는지 확인
+npm run bugs                            # 버그를 심어 잡아내는지 확인
 node test/planted-bugs.mjs play         # 같은 시험을 Roblox Studio에서
 ```
+
+npm 의존성은 없습니다. `setup`이 [Rojo](https://github.com/rojo-rbx/rojo), [Lune](https://github.com/lune-org/lune), [luau-lsp](https://github.com/JohnnyMorganz/luau-lsp), [selene](https://github.com/Kampfkarren/selene), [StyLua](https://github.com/JohnnyMorganz/StyLua)를 각 프로젝트의 GitHub 릴리스에서 `~/.roanything`으로 내려받고 체크섬을 확인합니다. 라이선스는 각자의 것을 따릅니다.
 
 ## 라이선스
 
 [MIT](LICENSE)입니다. 이 도구로 만든 게임은 예제 코드를 바탕으로 했더라도 만든 사람의 것입니다.
 
-`setup`이 내려받는 Rojo, Lune, luau-lsp, selene, StyLua는 각자의 라이선스를 따릅니다.
-
-[Game-Anything](https://github.com/HKUDS/Game-Anything)에서 아이디어를 얻었으며 코드는 가져오지 않았습니다. Roblox Corporation과 관련이 없는 독립 프로젝트입니다.
+[Game-Anything](https://github.com/HKUDS/Game-Anything)에서 아이디어를 얻었으며 코드는 가져오지 않았습니다. Roblox Corporation과 관련이 없고 승인도 받지 않은 독립 프로젝트입니다.
