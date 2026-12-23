@@ -68,7 +68,7 @@ Each call into Studio takes a moment, so timed games need a slower clock. The ex
 - The example is a game made only of buttons, so `default.project.json` sets `CharacterAutoLoads` to false. Remove that for a game with characters, and set the lighting, camera and `StarterPlayer` values the game needs.
 - Handle players who join late, leave in the middle, or are alone in a game for two.
 - Unreliable remote events drop payloads over roughly 1000 bytes. Send large state in parts or as a `buffer`.
-- The default chat window covers the top left and swallows clicks there. Keep controls away from it or turn it off. The top bar covers the first 58 pixels.
+- The default chat window covers the top left and swallows clicks there. Keep controls away from it, turn it off, or fold it with `StarterGui:SetCore("ChatActive", false)`. Folding in the first two seconds after joining is silently undone, so do it again later. The top bar covers the first 58 pixels.
 - Make buttons large enough for thumbs and usable without a keyboard. Many players are on phones.
 - When a safety rule is wrong for a line, add `-- safety: allow <reason>` to it. Do not use this to get a pass.
 - Do not add paid random items or sell advantages unless the user asks for it.

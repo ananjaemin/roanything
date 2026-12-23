@@ -10,6 +10,10 @@ local function add(message, kind)
 	if log.seen[message] or string.sub(message, 1, 8) == "[Roblox]" then
 		return
 	end
+	-- attackRemotes also fires remotes that only the server sends on, where nobody is meant to listen.
+	if log.attacked and string.find(message, "forget to implement OnServerEvent", 1, true) then
+		return
+	end
 	-- A remote that never appears only warns, but the script waiting for it is stuck.
 	local stuck = kind == Enum.MessageType.MessageWarning and string.find(message, "Infinite yield possible", 1, true)
 	local list = if kind == Enum.MessageType.MessageError or stuck

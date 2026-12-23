@@ -3,7 +3,7 @@ import { basename, join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 import { fingerprint, openProject, OUT, parse, projectFiles, run, saveResult } from "./project.mjs";
-import { createStage } from "./stage.mjs";
+import { createStage, script } from "./stage.mjs";
 import { Studio } from "./studio.mjs";
 import { ensureTools } from "./tools.mjs";
 
@@ -20,7 +20,7 @@ async function loadScenario(root, file) {
 	return { name: basename(file, ".mjs"), script, players, device, orientation: orientation ?? "landscape" };
 }
 
-async function runScenario(studio, scenario, shots) {
+async function runScenario(studio, scenario, shots, first) {
 	const problems = [];
 	let warnings = [];
 	let session;
@@ -29,6 +29,12 @@ async function runScenario(studio, scenario, shots) {
 		if (scenario.device) await studio.setDevice(scenario.device, ORIENTATIONS[scenario.orientation]);
 		else await studio.restoreDevice();
 		session = await studio.start(scenario.players);
+		if (first && (await studio.luau(session.clients[0], "Client", script("unfold")))) {
+			// The game did this, or an earlier playtest. Starting again shows which.
+			await studio.stop(session);
+			session = undefined;
+			session = await studio.start(scenario.players);
+		}
 		if (scenario.device) await studio.expectOrientation(scenario.orientation);
 		stage = createStage(studio, session, scenario.name, shots);
 		await stage.watchLog();
@@ -96,7 +102,7 @@ export async function play(args) {
 		await studio.open();
 		for (const scenario of scenarios) {
 			console.log(`     --- ${scenario.name}`);
-			const result = await runScenario(studio, scenario, shots);
+			const result = await runScenario(studio, scenario, shots, results.length === 0);
 			results.push(result);
 			console.log(`${result.ok ? "ok  " : "FAIL"} ${result.name}`);
 			for (const problem of result.problems) console.log(problem.replace(/^/gm, "     "));

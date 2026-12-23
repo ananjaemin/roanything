@@ -114,6 +114,11 @@ for i, text in texts do
 end
 local chat = if oldChat then oldChat:FindFirstChildOfClass("Frame") else TextChatService:FindFirstChildOfClass("ChatWindowConfiguration")
 local chatShown = chat and (if oldChat then shown(chat) else chat.Enabled)
+if chatShown and not oldChat then
+	-- A folded window keeps its last size
+	local ready, open = pcall(StarterGui.GetCore, StarterGui, "ChatActive")
+	chatShown = not (ready and open == false)
+end
 if chatShown and StarterGui:GetCoreGuiEnabled(Enum.CoreGuiType.Chat) and chat.AbsoluteSize.X > 0 then
 	local window = box(chat)
 	for _, button in buttons do

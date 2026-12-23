@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { OUT, PACKAGE } from "./project.mjs";
 
-const script = (name) => readFileSync(join(PACKAGE, "src", "luau", `${name}.luau`), "utf8");
+export const script = (name) => readFileSync(join(PACKAGE, "src", "luau", `${name}.luau`), "utf8");
 
 function mustBeBoolean(value, what) {
 	if (typeof value !== "boolean") {
@@ -78,6 +78,7 @@ export function createStage(studio, session, scenario, shots) {
 			},
 			async attackRemotes({ skip = [] } = {}) {
 				const names = skip.map((name) => `[${JSON.stringify(name)}] = true`).join(", ");
+				await studio.luau(session.server, "Server", "_G.roAnythingLog.attacked = true");
 				const { names: hit, failures } = await studio.luau(id, "Client", `local SKIP = { ${names} }\n${script("attack")}`, 300);
 				if (hit.length === 0) throw new Error("attackRemotes found no remotes in ReplicatedStorage or Workspace");
 				if (failures.length > 0) throw new Error(`The server failed on bad input:\n${[...new Set(failures)].join("\n")}`);
@@ -139,7 +140,9 @@ export function createStage(studio, session, scenario, shots) {
 			await sleep(3000); // let errors from the last action arrive
 			await collectLog("server", session.server, "Server");
 			for (const [index, id] of session.clients.entries()) {
-				if (!gone.has(id)) await collectLog(many ? `player ${index + 1}` : "client", id, "Client");
+				if (gone.has(id)) continue;
+				await collectLog(many ? `player ${index + 1}` : "client", id, "Client");
+				await studio.luau(id, "Client", script("unfold")); // for the next playtest
 			}
 			return found;
 		},
