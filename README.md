@@ -6,7 +6,7 @@ Tell your coding agent what Roblox game you want. This toolkit gives it a way to
 
 It is free, runs on your own machine, and works with Claude Code, Codex and other agents that can run commands. There is no server and no account to create.
 
-> Early version. Tested on Windows 11. macOS on Apple silicon is set up in the code but has not been tried.
+> Early version. Everything is tested on Windows 11. On macOS with Apple silicon, `check` and `sim` are tested automatically, but `play` has not been tried.
 
 ## Start
 
