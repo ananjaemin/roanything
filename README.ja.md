@@ -92,7 +92,7 @@ my-game/
 | **`play`** | プレイヤーが本当に遊べるか？ | 専用の Roblox Studio ウィンドウで、プレイヤーと同じようにクリックやタップをします。ゲームのログにエラーがあれば失敗します |
 | **`report`** | 証拠を見られるか？ | 結果とスクリーンショットを1つの HTML ページにまとめます |
 
-`init <フォルダー>` はプロジェクトを作り、`setup` は必要なツールをダウンロードします。
+`init <フォルダー>` はプロジェクトを作り、`setup` は必要なツールをダウンロードします。`research "<キーワード>"` は似た Roblox ゲームを、`research --charts` は人気のゲームと新しく伸びているゲームを、`research --sounds "<キーワード>"` は無料の効果音を探します。
 
 <p align="center"><img src="docs/demo.svg" width="760" alt="roanything check, sim, play, report"></p>
 

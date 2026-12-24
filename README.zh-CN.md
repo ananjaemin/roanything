@@ -92,7 +92,7 @@ my-game/
 | **`play`** | 玩家真的能玩吗？ | 在独立的 Roblox Studio 窗口中像玩家一样点击和触摸。游戏日志中出现任何错误都会失败 |
 | **`report`** | 能看到证据吗？ | 把结果和截图汇总到一个 HTML 页面 |
 
-`init <文件夹>` 用来创建项目，`setup` 用来下载所需工具。
+`init <文件夹>` 用来创建项目，`setup` 用来下载所需工具。`research "<关键词>"` 列出类似的 Roblox 游戏，`research --charts` 显示热门游戏和新近上升的游戏，`research --sounds "<关键词>"` 查找免费音效。
 
 <p align="center"><img src="docs/demo.svg" width="760" alt="roanything check, sim, play, report"></p>
 

@@ -6,6 +6,7 @@ import { test } from "node:test";
 import { main } from "../src/cli.mjs";
 import { fingerprint, parse } from "../src/project.mjs";
 import { render, stateOf } from "../src/report.mjs";
+import { clean } from "../src/research.mjs";
 import { scan } from "../src/safety.mjs";
 import { judge } from "../src/sim.mjs";
 import { createStage } from "../src/stage.mjs";
@@ -101,6 +102,99 @@ test("init makes a project and refuses a folder in use", async () => {
 		assert.deepEqual(kinds.filter((_, i) => before[i] !== after[i]), ["check", "play"], "a client change makes these old");
 	} finally {
 		rmSync(base, { recursive: true, force: true });
+	}
+});
+
+// Runs research against made-up answers. Each answer is [part of the address, body or status].
+async function fakeResearch(t, args, answers) {
+	const urls = [];
+	const lines = [];
+	t.mock.method(console, "log", (line) => lines.push(line));
+	t.mock.method(console, "error", (line) => lines.push(line));
+	t.mock.method(globalThis, "fetch", async (url, { headers, signal }) => {
+		assert.ok(headers["User-Agent"] && signal);
+		urls.push(url);
+		const answer = answers.find(([part]) => url.includes(part))?.[1];
+		if (answer === undefined) throw new TypeError("fetch failed", { cause: { code: "ENOTFOUND" } });
+		if (typeof answer === "number") return new Response("", { status: answer });
+		return new Response(typeof answer === "string" ? answer : JSON.stringify(answer));
+	});
+	const code = await main(["research", ...args]);
+	t.mock.restoreAll();
+	return { code, urls, output: lines.join("\n") };
+}
+const game = (universeId, playerCount, more) => ({ universeId, rootPlaceId: universeId + 1000, name: `Game ${universeId}`, playerCount, totalUpVotes: 3, totalDownVotes: 1, genreL1: "Puzzle", ...more });
+const detail = (id, created = "2020-01-02T00:00:00Z") => ({ id, visits: 5_000_000, created, genre_l1: "Puzzle" });
+const found = (...games) => ({ searchResults: [{ contentGroupType: "Game", contents: games }] });
+
+test("research lists similar games by players", async (t) => {
+	const { code, urls, output } = await fakeResearch(t, ["dark maze"], [
+		["omni-search", found(game(1, 5), game(2, 1500, { name: "Big\u001b[31m\nGame" }), game(3, 9, { isSponsored: true }))],
+		["v1/games", { data: [detail(1), detail(2)] }],
+	]);
+	assert.equal(code, 0);
+	assert.equal(urls.length, 2);
+	assert.match(urls[0], /searchQuery=dark\+maze/);
+	assert.match(output, /1\.5K +75% +4 +5M +2020-01-02 +Puzzle +Big \[31m Game +https:\/\/www\.roblox\.com\/games\/1002\n.*Game 1 /);
+	assert.ok(!output.includes("Game 3"));
+	assert.match(output, /not what will succeed/);
+});
+
+test("research never shows a failed search as no similar games", async (t) => {
+	const cases = [
+		[[], /Could not reach Roblox \(ENOTFOUND\)/],
+		[[["omni-search", 429]], /limiting requests/],
+		[[["omni-search", 500]], /error 500/],
+		[[["omni-search", "<html>"]], /does not know/],
+		[[["omni-search", { results: [] }]], /does not know/],
+		[[["omni-search", found()]], /does not mean there are none/],
+		[[["omni-search", found(game(1, undefined))], ["v1/games", { data: [detail(1)] }]], /no player count/],
+		[[["omni-search", found(game(1, 5))], ["v1/games", { data: [] }]], /no game details/],
+	];
+	for (const [answers, message] of cases) {
+		const { code, output } = await fakeResearch(t, ["maze"], answers);
+		assert.equal(code, 1, String(message));
+		assert.match(output, message);
+	}
+});
+
+test("research charts separate popular games from new ones", async (t) => {
+	const answers = [
+		["top-playing-now", { games: [game(1, 900)] }],
+		["up-and-coming", { games: [game(2, 50), game(3, 40), game(4, 30, { genreL1: "RPG" })] }],
+		["top-trending", { games: [game(2, 50)] }],
+		["v1/games", { data: [detail(1), detail(2, new Date().toISOString()), detail(3), detail(4, new Date().toISOString())] }],
+	];
+	const { code, output } = await fakeResearch(t, ["--charts", "puzzle"], answers);
+	assert.equal(code, 0);
+	const [popular, rising] = output.split("New and rising");
+	assert.match(popular, /Game 1 /);
+	assert.equal(rising.match(/Game \d/g).join(), "Game 2");
+	const unknown = await fakeResearch(t, ["--charts", "chess"], answers);
+	assert.equal(unknown.code, 1);
+	assert.match(unknown.output, /There are: Puzzle, RPG/);
+});
+
+test("research shows only sounds from the libraries", async (t) => {
+	const sound = (id, creator) => ({ asset: { id, name: `Creak ${id}`, duration: 4 }, creator: { id: creator, name: "Maker" } });
+	const { code, urls, output } = await fakeResearch(t, ["--sounds", "creak"], [
+		["marketplace/3", { data: [{ id: 11 }, { id: 12 }] }],
+		["items/details", { data: [sound(11, 7462895450), sound(12, 5)] }],
+	]);
+	assert.equal(code, 0);
+	assert.equal(urls.length, 3);
+	assert.match(output, /11 +4 +Creak 11/);
+	assert.ok(!output.includes("Creak 12"));
+	assert.equal((await fakeResearch(t, ["--sounds", "creak"], [["marketplace/3", { data: [] }]])).code, 1);
+});
+
+test("research cleans names and checks its options", async (t) => {
+	assert.equal(clean(" a\u001b\u202e\r\n\u200bb "), "a b");
+	assert.throws(() => clean(undefined), /no name/);
+	for (const bad of [[], ["--sounds"], ["--charts", "--sounds", "x"], ["--charts", "a", "b"]]) {
+		const { code, urls } = await fakeResearch(t, bad, []);
+		assert.equal(code, 1);
+		assert.equal(urls.length, 0);
 	}
 });
 

@@ -4,11 +4,15 @@ import { check } from "./check.mjs";
 import { sim } from "./sim.mjs";
 import { play } from "./play.mjs";
 import { report } from "./report.mjs";
+import { research } from "./research.mjs";
 
 const HELP = `roanything <command>
 
   init <folder>        Create a game project with an example game and agent instructions
   setup                Download the pinned Luau tools and look for Roblox Studio
+  research "<words>"   Find similar Roblox games. Takes several searches at once
+      --charts [genre] Show what is popular, and what is new and rising
+      --sounds "<w>"   Find free sound effects that any game may use
   check [--fix]        Format, lint, types, safety rules, rule tests, build
   sim                  Let bots play hundreds of rounds without Studio and check the difficulty
       --games N        Rounds per bot
@@ -19,7 +23,7 @@ const HELP = `roanything <command>
 
 Run check, sim, play and report inside a project folder.`;
 
-const commands = { init, setup, check, sim, play, report };
+const commands = { init, setup, research, check, sim, play, report };
 
 export async function main(args) {
 	const [name, ...rest] = args;
