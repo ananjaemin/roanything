@@ -92,7 +92,7 @@ Agents often say "done" when a game does not even start. Here each step has to p
 | **`play`** | Does it work for players? | Clicks and taps through the game like a player, in its own Roblox Studio window. Fails on any error in the game's log |
 | **`report`** | Can I see the proof? | Results and screenshots on one HTML page |
 
-`init <folder>` creates a project, and `setup` downloads the tools it needs. `research "<words>"` lists similar Roblox games, `research --charts` shows what is popular and rising, and `research --sounds "<words>"` finds free sound effects.
+`init <folder>` creates a project, and `setup` downloads the tools it needs. `research "<words>"` lists similar Roblox games, `research --about <link>` shows what a game says about itself, `research --charts` shows what is popular and rising, and `research --sounds "<words>"` finds free sound effects.
 
 <p align="center"><img src="docs/demo.svg" width="760" alt="roanything check, sim, play, report"></p>
 

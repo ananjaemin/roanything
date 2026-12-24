@@ -11,7 +11,8 @@ const HELP = `roanything <command>
   init <folder>        Create a game project with an example game and agent instructions
   setup                Download the pinned Luau tools and look for Roblox Studio
   research "<words>"   Find similar Roblox games. Takes several searches at once
-      --charts [genre] Show what is popular, and what is new and rising
+      --about <link>   Show what a game says about itself. Takes several links at once
+      --charts [word]  Show what is popular, and what is new and rising
       --sounds "<w>"   Find free sound effects that any game may use
   check [--fix]        Format, lint, types, safety rules, rule tests, build
   sim                  Let bots play hundreds of rounds without Studio and check the difficulty

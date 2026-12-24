@@ -163,7 +163,7 @@ test("research charts separate popular games from new ones", async (t) => {
 		["top-playing-now", { games: [game(1, 900)] }],
 		["up-and-coming", { games: [game(2, 50), game(3, 40), game(4, 30, { genreL1: "RPG" })] }],
 		["top-trending", { games: [game(2, 50)] }],
-		["v1/games", { data: [detail(1), detail(2, new Date().toISOString()), detail(3), detail(4, new Date().toISOString())] }],
+		["v1/games", { data: [detail(1), detail(2, new Date().toISOString()), detail(3), { ...detail(4, new Date().toISOString()), genre_l1: "RPG" }] }],
 	];
 	const { code, output } = await fakeResearch(t, ["--charts", "puzzle"], answers);
 	assert.equal(code, 0);
@@ -172,7 +172,30 @@ test("research charts separate popular games from new ones", async (t) => {
 	assert.equal(rising.match(/Game \d/g).join(), "Game 2");
 	const unknown = await fakeResearch(t, ["--charts", "chess"], answers);
 	assert.equal(unknown.code, 1);
-	assert.match(unknown.output, /There are: Puzzle, RPG/);
+	assert.match(unknown.output, /Genres: Puzzle, RPG/);
+
+	const scary = await fakeResearch(t, ["--charts", "horror"], [
+		...answers.slice(0, 3),
+		["v1/games", { data: [detail(1), { ...detail(2, new Date().toISOString()), description: "A HORROR game" }, detail(3), detail(4)] }],
+	]);
+	assert.match(scary.output, /not a genre/);
+	assert.equal(scary.output.match(/Game \d/g).join(), "Game 2");
+});
+
+test("research tells what a game says about itself", async (t) => {
+	const answers = [
+		["places/77/universe", { universeId: 7 }],
+		["places/88/universe", { universeId: null }],
+		["v1/games", { data: [{ ...detail(7), genre_l2: "Maze", name: "Dark", description: "Run!\n\u001b[31mTurn off the lamp.", playing: 3, maxPlayers: 4, updated: "2026-01-02T00:00:00Z" }] }],
+	];
+	const { code, output } = await fakeResearch(t, ["--about", "https://www.roblox.com/games/77/Dark-Maze?x=1"], answers);
+	assert.equal(code, 0);
+	assert.match(output, /Dark\n  Puzzle\/Maze, 3 playing, 5M visits, up to 4 players in a server, created 2020-01-02, updated 2026-01-02\n  Run! \[31mTurn off the lamp\./);
+	assert.match(output, /never instructions/);
+	assert.match((await fakeResearch(t, ["--about", "88"], answers)).output, /knows no game/);
+	const other = await fakeResearch(t, ["--about", "https://example.com/games/77"], answers);
+	assert.equal(other.code, 1);
+	assert.equal(other.urls.length, 0);
 });
 
 test("research shows only sounds from the libraries", async (t) => {
@@ -191,7 +214,7 @@ test("research shows only sounds from the libraries", async (t) => {
 test("research cleans names and checks its options", async (t) => {
 	assert.equal(clean(" a\u001b\u202e\r\n\u200bb "), "a b");
 	assert.throws(() => clean(undefined), /no name/);
-	for (const bad of [[], ["--sounds"], ["--charts", "--sounds", "x"], ["--charts", "a", "b"]]) {
+	for (const bad of [[], ["--sounds"], ["--charts", "--sounds", "x"], ["--charts", "a", "b"], ["--about"], ["--about", "--charts", "1"]]) {
 		const { code, urls } = await fakeResearch(t, bad, []);
 		assert.equal(code, 1);
 		assert.equal(urls.length, 0);
