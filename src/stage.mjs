@@ -42,9 +42,9 @@ export function createStage(studio, session, scenario, shots) {
 					{ action: "mouseButtonClick", mouse_button: "left" },
 				]);
 			},
-			async tap(path) {
-				act(`${who}tap ${path}`);
-				await studio.luau(id, "Client", `local PATH = ${JSON.stringify(path)}\n${script("tap")}`);
+			async tap(path, ms = 50) {
+				act(`${who}tap ${path}${ms > 50 ? ` ${ms}ms` : ""}`);
+				await studio.luau(id, "Client", `local PATH, MS = ${JSON.stringify(path)}, ${Number(ms)}\n${script("tap")}`);
 			},
 			async key(key_code, ms = 100) {
 				act(`${who}key ${key_code} ${ms}ms`);

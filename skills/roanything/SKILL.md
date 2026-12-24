@@ -47,12 +47,12 @@ Look at the screenshots in `.roanything/shots` yourself. A passing run can still
 
 ## Playtest scripts
 
-A file directly in `play/` exports one async function. Shared helpers go in a subfolder such as `play/lib/`. Optional settings: `export const players = 2` (up to 8), or `export const device = "iphone_13"` with `export const orientation = "portrait"` or `"landscape"`. `"hd_1080"` is a big monitor, where fixed pixel sizes turn out too small. A device works with one player only.
+A file directly in `play/` exports one async function. Shared helpers go in a subfolder such as `play/lib/`. Optional settings: `export const players = 2` (up to 8), or `export const device = "iphone_13"` with `export const orientation = "portrait"` or `"landscape"`. `"hd_1080"` is a big monitor, where fixed pixel sizes turn out too small. A device works with one player only. `export const language = "en-us"` sets the attribute `Language` on Workspace; let the game read `workspace:GetAttribute("Language") or LocalizationService.RobloxLocaleId`, so that every language it has can be looked at.
 
 The function receives:
 
 - `client(code)`, `server(code)`: run Luau there and get the returned value. Numbers, strings, booleans and tables arrive as real JavaScript values. Return those, not instances or vectors.
-- `click(path)`: a real mouse click, for example `click("LocalPlayer.PlayerGui.Game.Play")`. `tap(path)`: a touch. `key("W", ms)`: hold a key.
+- `click(path)`: a real mouse click, for example `click("LocalPlayer.PlayerGui.Game.Play")`. `tap(path)`: a touch, `tap(path, 1500)` keeps the finger down for that many milliseconds. `key("W", ms)`: hold a key.
 - `waitFor(description, test, seconds)`, `expect(condition, description)`: both need exactly `true` or `false`.
 - `checkLayout()`: finds buttons that are too small, off the screen, overlapping or under the chat window, and text that does not fit or covers something. It cannot see the 3D world or a character that the font does not have, which shows as an empty box: look at the screenshots.
 - `attackRemotes()`: sends broken values and bursts to every remote, as a cheater would. Call it last, then check that the state is still right.

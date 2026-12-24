@@ -10,14 +10,15 @@ import { ensureTools } from "./tools.mjs";
 const ORIENTATIONS = { portrait: "Portrait", landscape: "LandscapeRight" };
 
 async function loadScenario(root, file) {
-	const { default: script, players = 1, device, orientation, ...rest } = await import(pathToFileURL(join(root, file)).href);
-	if (Object.keys(rest).length > 0) throw new Error(`${file}: unknown setting ${Object.keys(rest)[0]}. Use players, device or orientation.`);
+	const { default: script, players = 1, device, orientation, language, ...rest } = await import(pathToFileURL(join(root, file)).href);
+	if (Object.keys(rest).length > 0) throw new Error(`${file}: unknown setting ${Object.keys(rest)[0]}. Use players, device, orientation or language.`);
 	if (typeof script !== "function") throw new Error(`${file} must export a default function`);
 	if (!Number.isInteger(players) || players < 1 || players > 8) throw new Error(`${file}: players must be 1 to 8`);
 	if (device && players > 1) throw new Error(`${file}: device works with one player only`);
 	if (orientation && !device) throw new Error(`${file}: orientation needs a device`);
 	if (orientation && !Object.hasOwn(ORIENTATIONS, orientation)) throw new Error(`${file}: orientation must be portrait or landscape`);
-	return { name: basename(file, ".mjs"), script, players, device, orientation: orientation ?? "landscape", asked: orientation !== undefined };
+	if (language && typeof language !== "string") throw new Error(`${file}: language must be a locale such as "en-us"`);
+	return { name: basename(file, ".mjs"), script, players, device, orientation: orientation ?? "landscape", asked: orientation !== undefined, language };
 }
 
 async function runScenario(studio, scenario, shots, first) {
@@ -28,6 +29,8 @@ async function runScenario(studio, scenario, shots, first) {
 	try {
 		if (scenario.device) await studio.setDevice(scenario.device, ORIENTATIONS[scenario.orientation], scenario.asked);
 		else await studio.restoreDevice();
+		// Studio does not let a script choose the test language, so the game reads it from here.
+		await studio.luau(studio.edit, "Edit", `workspace:SetAttribute("Language", ${JSON.stringify(scenario.language) ?? "nil"})`);
 		session = await studio.start(scenario.players);
 		if (first && (await studio.luau(session.clients[0], "Client", script("unfold")))) {
 			// The game did this, or an earlier playtest. Starting again shows which.

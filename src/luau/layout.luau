@@ -43,6 +43,15 @@ local function letters(item)
 	local min = item.AbsolutePosition + Vector2.new(spare.X * x, spare.Y * y)
 	return { name = item.Name, item = item, min = min, max = min + size }
 end
+-- What is scrolled out of a list cannot be seen
+local function clip(area)
+	local around = area.item:FindFirstAncestorWhichIsA("ScrollingFrame")
+	if around then
+		area.min = area.min:Max(around.AbsolutePosition)
+		area.max = area.max:Min(around.AbsolutePosition + around.AbsoluteSize)
+	end
+	return area
+end
 -- Something solid in front, such as an open window, makes what is behind it unimportant for now
 local function hidden(item)
 	local middle = item.AbsolutePosition + item.AbsoluteSize / 2
@@ -74,10 +83,13 @@ for _, item in Players.LocalPlayer.PlayerGui:GetDescendants() do
 		continue
 	end
 	if isText and item.Text ~= "" and item.TextTransparency < 0.9 then
-		table.insert(texts, letters(item))
+		table.insert(texts, clip(letters(item)))
 	end
 	if not item:IsA("GuiButton") or not item.Active or item:FindFirstAncestorWhichIsA("ScrollingFrame") then
 		continue
+	end
+	if item.Modal and item.BackgroundTransparency >= 1 and not (isText and item.Text ~= "") then
+		continue -- nobody taps it: it frees the mouse in first person
 	end
 	local area = box(item)
 	table.insert(buttons, area)

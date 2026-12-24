@@ -12,7 +12,8 @@ export async function check(args) {
 	const luau = projectFiles(root).filter((file) => /\.luau?$/.test(file));
 	const outside = uncheckedPaths(root);
 
-	if (options.fix) call("stylua", "src");
+	// Twice: stylua can want one more change in its own first output.
+	if (options.fix) for (let pass = 0; pass < 2; pass++) call("stylua", "src");
 	const tested = fingerprint(root, "check");
 
 	const steps = {
