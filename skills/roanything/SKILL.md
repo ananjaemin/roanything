@@ -15,7 +15,7 @@ Turn an idea into a small Roblox game, then prove it works with real runs. Readi
 4. **Bots.** In `sim/game.luau`: one that does nothing, one that acts at random, a beginner and a practiced player. List the main actions in `spam` to catch games you win by mashing one button; those bots may win 10% unless you set `spamMaxWin`. When players have different roles, let one bot play the whole team.
 5. **Server, then client.** The server owns the state. The client draws it and sends input.
 6. **Playtest** in `play/*.mjs`: one normal round with an ending and a second round, one on a phone in each direction the game supports, and one with two players when the game has several, including someone leaving and someone joining late.
-7. **First look by someone else.** You already know how the game works, so you cannot see what is unclear. Give a new subagent only the screenshots, no code and no explanation. Ask what the goal is, what it would press first, and what confuses it. Fix what it got wrong.
+7. **First look by someone else.** You already know how the game works, so you cannot see what is unclear. Give a new subagent only the screenshots, no code and no explanation. Ask what the goal is, what it would press first, and what confuses it. Fix what it got wrong. Look at every arrow, marker and effect in the screenshots yourself: what the script turned on may still not be drawn.
 8. **Report**, then have a person play.
 
 Replace the example game completely: rules, tests, bots, server, client and playtests. Start with the smallest version that can be fun. Add saving, purchases and more content only after people want another round. For saving or purchases, read `saving-and-purchases.md` next to this file first.
@@ -43,6 +43,7 @@ Look at the screenshots in `.roanything/shots` yourself. A passing run can still
 - When a bot misses its range, `sim` prints a command that replays one round step by step. Read that round before changing a number.
 - If better play does not win more often, fix the rules, not the ranges and not the bots. After two number changes without progress, change a rule.
 - Bots always play the same rounds, so numbers can fit those rounds by accident. Finish with `roanything sim --fresh`.
+- A run that gets riskier the longer it lasts needs a reason to go on at every moment, such as the next find in sight, and must show what turning back costs.
 - "unclear" means too few games to tell. Use `--games 2000`.
 
 ## Playtest scripts
@@ -59,6 +60,8 @@ The function receives:
 - `shot(name)`, `wait(seconds)`.
 - `player(2)`: the same client functions for another player. Without it they act on player 1. With two or more players, `player(2).leave()` disconnects one and `join()` adds one and returns it.
 
+On Windows, start `play` from the logged-in desktop. Over ssh, Studio cannot read its saved login; a scheduled task that runs only while the user is logged on works.
+
 Await every step. Use clicks, taps and keys for what players do. Use `server` and `client` to read state or set up a situation, not to skip the thing you are testing. Any error in the game's own log fails the run, up to three seconds after the last step.
 
 For games with a walking character, `key("W", 800)` walks. Walking with the touch thumbstick cannot be tested. A 3D scene can take a second or two to light up, so wait before the first screenshot.
@@ -74,6 +77,17 @@ Each call into Studio takes a moment, so timed games need a slower clock. The ex
 - Unreliable remote events drop payloads over roughly 1000 bytes. Send large state in parts or as a `buffer`.
 - The default chat window covers the top left and swallows clicks there. Keep controls away from it, turn it off, or fold it with `StarterGui:SetCore("ChatActive", false)`. Folding in the first two seconds after joining is silently undone, so do it again later. The top bar covers the first 58 pixels.
 - Make buttons large enough for thumbs and usable without a keyboard. Many players are on phones.
+- Choose the hints and controls by `UserInputService.PreferredInput`, not `TouchEnabled`, which is also true on laptops with a touch screen.
+- In first person the mouse is locked, so nobody can click a button on the screen. Show the key on it (`[B]  Shop`, and the gamepad button for a gamepad) and free the mouse with a `Modal` button while a window is open. Playtest that key too, not only a tap on the phone.
+- Keep hints and prompts out of the middle of the screen, where the player looks. In first person, point to things behind the player with an arrow at the edge of the screen.
+- A warning that blinks must stay readable at every moment: change its strength, do not hide it. Only one message at a time gets the top of the screen.
+- In first person with several players in a small room, fade the bodies of players right in front of the camera (`LocalTransparencyModifier`), or they fill the view.
+- Things worn over an avatar need checking with hair and hats on, not only on a bare test character.
+- Some emoji have no picture on Roblox (🫧 and 🪝 for example). A sound id can be private or deleted: load every sound once in a playtest and check `IsLoaded`.
+- Flat parts less than a stud apart can cover each other from a distance, neon most of all. Leave wide gaps in depth.
+- Uploaded pictures and meshes may fail in a local file (`game.PlaceId == 0`, "No asset content representation found") and still work in the published place. Fall back to something made of parts, and test the real look in the published place. To let the Studio tools upload files, the user first has to allow the folder in Studio.
+- For a detailed creature from a picture, make a depth map of the same picture, build a relief mesh from both, load it with `AssetService:CreateMeshPartAsync` and set `TextureID`. It works for things seen from the front, such as through a window. Meshes uploaded as glb came out turned 180 degrees around Y. An open mouth has no back: put black neon behind it, because other black parts still catch light.
+- A game first published from a Studio in another language gets that language as its source, and Roblox may machine-translate the name. Set the source language (`PATCH /legacy-game-internationalization/v1/source-language/games/<id>?languageCode=en`), then the translated names, and read the name back in the live game.
 - When a safety rule is wrong for a line, add `-- safety: allow <reason>` to it. Do not use this to get a pass.
 - Do not add paid random items or sell advantages unless the user asks for it.
 
