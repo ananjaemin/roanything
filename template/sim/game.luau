@@ -13,7 +13,7 @@ end
 return {
 	games = 500,
 	secondsPerStep = SECONDS,
-	new = function(seed)
+	new = function(seed) -- also gets the bot, so that bots can differ in team size
 		local state = Rules.new(seed)
 		Rules.start(state)
 		return state
@@ -28,6 +28,10 @@ return {
 	-- Optional. What "sim --bot beginner --seed 7" prints after each action.
 	describe = function(state)
 		return `caught {state.caught}, lives {state.lives}, {string.format("%.1f", state.timeLeft)}s left`
+	end,
+	-- Optional. Counted over all games of a bot, to see where rounds are lost.
+	ending = function(state)
+		return if state.phase == "won" then "won" else `lost with {state.caught // 5 * 5} or more caught`
 	end,
 	-- Optional. Each of these gets a bot that does nothing else and should almost never win.
 	spam = { ["taps the middle"] = 13 },

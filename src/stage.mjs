@@ -36,6 +36,8 @@ export function createStage(studio, session, scenario, shots) {
 			client: (code) => studio.luau(id, "Client", code),
 			async click(instance_path) {
 				act(`${who}click ${instance_path}`);
+				// Studio clicks where an invisible button would be and calls it a success
+				if (instance_path.startsWith("LocalPlayer.")) await studio.luau(id, "Client", `local PATH = ${JSON.stringify(instance_path)}\n${script("reach")}`);
 				await input("user_mouse_input", [
 					{ action: "moveTo", instance_path },
 					{ action: "wait", wait_time_ms: 100 },
@@ -44,28 +46,37 @@ export function createStage(studio, session, scenario, shots) {
 			},
 			async tap(path, ms = 50) {
 				act(`${who}tap ${path}${ms > 50 ? ` ${ms}ms` : ""}`);
-				await studio.luau(id, "Client", `local PATH, MS = ${JSON.stringify(path)}, ${Number(ms)}\n${script("tap")}`);
+				await studio.luau(id, "Client", `local PATH, MS = ${JSON.stringify(path)}, ${Number(ms)}\n${script("reach")}\n${script("tap")}`);
 			},
 			async key(key_code, ms = 100) {
 				act(`${who}key ${key_code} ${ms}ms`);
+				// Studio waits for 10 seconds at most in one step
+				const waits = [];
+				for (let left = ms; left > 0; left -= 10_000) waits.push({ action: "wait", wait_time_ms: Math.min(left, 10_000) });
 				await input("user_keyboard_input", [
 					{ action: "keyDown", key_code },
-					{ action: "wait", wait_time_ms: ms },
+					...waits,
 					{ action: "keyUp", key_code },
 				]);
 			},
-			async shot(name) {
-				const capture = () =>
-					studio.mcp.call("screen_capture", { studio_id: id, datamodel_type: "Client", capture_id: `ScreenCapture_${shots.length + 1}` });
-				const { image } = await capture().catch(() => {
-					studio.raise();
-					return capture();
-				});
-				if (!image) throw new Error("Studio returned no screenshot");
+			// Turns the view of a walking character, like moving the mouse
+			async turn(right, up = 0) {
+				act(`${who}turn ${right} right, ${up} up`);
+				await studio.luau(id, "Client", `local camera = workspace.CurrentCamera
+local pitch, yaw = camera.CFrame:ToOrientation()
+pitch = math.clamp(pitch + math.rad(${Number(up)}), -1.3, 1.3)
+camera.CFrame = CFrame.new(camera.CFrame.Position) * CFrame.fromOrientation(pitch, yaw - math.rad(${Number(right)}), 0)
+task.wait(0.1)`);
+			},
+			async shot(name, { from, at } = {}) {
+				if (Boolean(from) !== Boolean(at)) throw new Error("shot needs both from and at, each as [x, y, z]");
+				const view = from && { camera_position: from, look_at_position: at };
+				const number = shots.reduce((most, shot) => Math.max(most, parseInt(shot.file, 10)), 0) + 1;
+				const image = await studio.capture(id, "Client", number, view);
 				const title = `${scenario}: ${who}${name}`;
-				const file = `${String(shots.length + 1).padStart(2, "0")}-${title.replace(/[^\p{L}\p{N}]+/gu, "-")}.${image.mimeType === "image/png" ? "png" : "jpg"}`;
+				const file = `${String(number).padStart(2, "0")}-${title.replace(/[^\p{L}\p{N}]+/gu, "-")}.${image.end}`;
 				writeFileSync(join(OUT, "shots", file), Buffer.from(image.data, "base64"));
-				shots.push({ name: title, file });
+				shots.push({ name: title, file, scenario });
 				act(`${who}screenshot ${file}`);
 			},
 			async checkLayout({ ignore = [] } = {}) {
@@ -130,6 +141,21 @@ export function createStage(studio, session, scenario, shots) {
 				counts.checks++;
 				act(`ok: ${what}`);
 			},
+		},
+		// What it looked like when the script failed, as lines of text. The pictures go to the others.
+		async describeFailure() {
+			const lines = [];
+			for (const [index, id] of session.clients.entries()) {
+				if (gone.has(id)) continue;
+				const who = many ? `player ${index + 1}: ` : "";
+				try {
+					lines.push(...(await studio.luau(id, "Client", script("state"))).map((line) => who + line));
+					await players[index].shot("when it failed");
+				} catch (error) {
+					lines.push(`${who}could not look at the game: ${error.message}`);
+				}
+			}
+			return lines;
 		},
 		async watchLog() {
 			await studio.luau(session.server, "Server", script("log"));

@@ -92,7 +92,7 @@ my-game/
 | **`play`** | プレイヤーが本当に遊べるか？ | 専用の Roblox Studio ウィンドウで、プレイヤーと同じようにクリックやタップをします。ゲームのログにエラーがあれば失敗します |
 | **`report`** | 証拠を見られるか？ | 結果とスクリーンショットを1つの HTML ページにまとめます |
 
-`init <フォルダー>` はプロジェクトを作り、`setup` は必要なツールをダウンロードします。`research "<キーワード>"` は似た Roblox ゲームを、`research --about <リンク>` はそのゲームの紹介文を、`research --charts` は人気のゲームと新しく伸びているゲームを、`research --sounds "<キーワード>"` は無料の効果音を探します。
+`init <フォルダー>` はプロジェクトを作り、`setup` は必要なツールをダウンロードします。`research "<キーワード>"` は似た Roblox ゲームを、`research --about <リンク>` はそのゲームの紹介文を、`research --charts` は人気のゲームと新しく伸びているゲームを、`research --sounds "<キーワード>"` は無料の効果音を探します。`model Head=head.png` は Roblox Studio で画像から3Dモデルを作ります。
 
 <p align="center"><img src="docs/demo.svg" width="760" alt="roanything check, sim, play, report"></p>
 
@@ -136,7 +136,7 @@ RoAnything では分からないことです。
 - **セキュリティ。** よくあるミスは見つけますが、すべてではありません。
 - **購入。** Roblox の購入画面はスクリプトでは押せません。
 
-ゲームの公開、Robux の使用、アカウントの変更は行いません。
+ゲームの公開や Robux の使用は行いません。アカウントに何かを追加するのは `model` だけで、作った3Dモデルが自分だけに見える形でアップロードされます。
 
 > [!NOTE]
 > **初期バージョンです。** Windows 11 ではすべての機能をテストしています。Apple シリコンの macOS では `check` と `sim` を自動でテストしていますが、`play` はまだ試していません。

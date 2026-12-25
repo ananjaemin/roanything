@@ -1,15 +1,20 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { spawn, spawnSync } from "node:child_process";
+import { once } from "node:events";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { setTimeout as sleep } from "node:timers/promises";
 import { main } from "../src/cli.mjs";
 import { fingerprint, parse } from "../src/project.mjs";
 import { render, stateOf } from "../src/report.mjs";
 import { clean } from "../src/research.mjs";
 import { scan } from "../src/safety.mjs";
-import { judge } from "../src/sim.mjs";
+import { readJob } from "../src/model.mjs";
+import { judge, swap } from "../src/sim.mjs";
 import { createStage } from "../src/stage.mjs";
+import { acquireStudioLock, crashes } from "../src/studio.mjs";
 
 const one = (path, source) => scan([{ path, source }]);
 
@@ -56,6 +61,30 @@ test("sim verdicts", () => {
 	assert.equal(judge({ ...bot, stalled: 2 }), "never ends");
 });
 
+test("sim changes one number of the rules", () => {
+	assert.deepEqual(swap("local GOAL = 15 -- x\nRules.OTHER = 2", "GOAL", "5"), { changed: "local GOAL = 5 -- x\nRules.OTHER = 2", times: 1 });
+	assert.equal(swap("Rules.GOAL = -1.5", "GOAL", "5").changed, "Rules.GOAL = 5");
+	assert.equal(swap("local GOAL: number = 1e3", "GOAL", "5").changed, "local GOAL: number = 5");
+	for (const other of ["MY_GOAL = 1", "GOAL_2 = 1", "if GOAL == 1 then", "state.GOAL = 1", "GOAL = other"]) assert.equal(swap(other, "GOAL", "5").times, 0, other);
+});
+
+test("model needs a name, a picture and sizes above zero", () => {
+	const base = mkdtempSync(join(tmpdir(), "roanything-"));
+	try {
+		const picture = join(base, "head.png");
+		writeFileSync(picture, "");
+		writeFileSync(join(base, "head.txt"), "");
+		assert.deepEqual(readJob("Head=head.png", base), { name: "Head", picture, size: undefined });
+		assert.deepEqual(readJob("Head=head.png:4,3.5,2", base).size, { x: 4, y: 3.5, z: 2 });
+		assert.deepEqual(readJob(`Head=${picture}:1,1,1`, base), { name: "Head", picture, size: { x: 1, y: 1, z: 1 } });
+		for (const bad of ["head.png", "2Head=head.png", "Head=other.png", "Head=head.txt", "Head=head.png:0,1,1", "Head=head.png:1,1"]) {
+			assert.throws(() => readJob(bad, base), undefined, bad);
+		}
+	} finally {
+		rmSync(base, { recursive: true, force: true });
+	}
+});
+
 test("the report only passes what ran, passed and is current", () => {
 	const result = { ok: true, fingerprint: "now" };
 	assert.equal(stateOf(result, "now").ok, true);
@@ -81,6 +110,170 @@ test("stage checks accept only true or false", async () => {
 	api.expect(true, "yes");
 	assert.equal(counts.checks, 1);
 	assert.throws(() => api.player(2), /no player 2/);
+});
+
+test("stage refuses what a player cannot press and tells what a failure looked like", async () => {
+	const clicks = [];
+	const studio = {
+		luau: async (id, side, code) => {
+			if (code.includes("On the screen")) return ["Workspace: Phase=lobby"];
+			throw new Error("Go is not visible");
+		},
+		mcp: { call: async (tool) => clicks.push(tool) },
+		capture: async () => {
+			throw new Error("no picture");
+		},
+	};
+	const stage = createStage(studio, { server: "s", clients: ["c"] }, "x", []);
+	await assert.rejects(stage.api.click("LocalPlayer.PlayerGui.Game.Go"), /not visible/);
+	await assert.rejects(stage.api.tap("LocalPlayer.PlayerGui.Game.Go"), /not visible/);
+	assert.deepEqual(clicks, []);
+	assert.deepEqual(await stage.describeFailure(), ["Workspace: Phase=lobby", "could not look at the game: no picture"]);
+});
+
+test("crashes of Studio windows are found in their logs", () => {
+	const folder = mkdtempSync(join(tmpdir(), "roanything-"));
+	try {
+		const start = Date.now() - 1000;
+		writeFileSync(join(folder, "1_Studio_A_last.log"), "1,2 [LOGCHANNELS + 1] RBXCRASH: OutOfMemoryGraphics\n");
+		writeFileSync(join(folder, "1_Studio_B_last.log"), "all is well\n");
+		assert.deepEqual(crashes(start, folder), ["OutOfMemoryGraphics"]);
+		assert.deepEqual(crashes(Date.now() + 60_000, folder), []);
+		assert.deepEqual(crashes(start, join(folder, "missing")), []);
+	} finally {
+		rmSync(folder, { recursive: true, force: true });
+	}
+});
+
+// A lock file in a folder of its own, polled quickly. "lines" is what the waiting runs said.
+function lockFolder(t) {
+	const folder = mkdtempSync(join(tmpdir(), "roanything-"));
+	t.after(() => rmSync(folder, { recursive: true, force: true }));
+	const file = join(folder, "home", "studio.lock");
+	const lines = [];
+	const acquire = (options) => acquireStudioLock({ file, pollMs: 5, log: (line) => lines.push(line), ...options });
+	return { folder, file, lines, acquire, read: () => JSON.parse(readFileSync(file, "utf8")) };
+}
+const deadPid = () => spawnSync(process.execPath, ["-e", ""]).pid;
+
+test("the Studio lock says who has it and is released once", async (t) => {
+	const { file, lines, acquire, read } = lockFolder(t);
+	const release = await acquire({ label: "a.rbxl" });
+	const { pid, token, label, startedAt } = read();
+	assert.deepEqual({ pid, label }, { pid: process.pid, label: "a.rbxl" });
+	assert.ok(token && Date.parse(startedAt) <= Date.now());
+	release();
+	assert.ok(!existsSync(file));
+	const next = await acquire();
+	release();
+	assert.notEqual(read().token, token, "releasing again leaves the next lock alone");
+	next();
+	assert.deepEqual(lines, []);
+});
+
+test("a second run waits for Studio and says so once", async (t) => {
+	const { lines, acquire, read } = lockFolder(t);
+	const release = await acquire({ label: "a.rbxl" });
+	let second;
+	const waiting = acquire({ label: "b.rbxl", graceMs: 0 }).then((done) => (second = done));
+	await sleep(60);
+	assert.equal(second, undefined);
+	assert.equal(read().label, "a.rbxl");
+	assert.equal(lines.length, 1);
+	assert.match(lines[0], new RegExp(`a\\.rbxl.*${process.pid}`));
+	release();
+	await waiting;
+	assert.equal(read().label, "b.rbxl");
+	assert.equal(lines.length, 1);
+	second();
+});
+
+test("a Studio lock left behind by a dead run is taken over", async (t) => {
+	const { folder, file, lines, acquire, read } = lockFolder(t);
+	(await acquire())();
+	const pid = deadPid();
+	writeFileSync(file, JSON.stringify({ pid, token: "old", label: "old.rbxl" }));
+	(await acquire())();
+	assert.deepEqual(lines, []);
+
+	writeFileSync(file, JSON.stringify({ pid, token: "old", label: "old.rbxl" }));
+	const asked = [];
+	const release = await acquire({ label: "new.rbxl", isAlive: (id) => asked.push(id) < 0 });
+	assert.deepEqual([...new Set(asked)], [pid]);
+	assert.equal(read().label, "new.rbxl");
+	release();
+
+	// A run that was killed while it cleaned up must not block the others
+	writeFileSync(file, JSON.stringify({ pid, token: "old" }));
+	writeFileSync(`${file}.reap`, "");
+	utimesSync(`${file}.reap`, new Date(0), new Date(0));
+	(await acquire())();
+	assert.deepEqual(readdirSync(join(folder, "home")), []);
+});
+
+test("a half-written Studio lock is taken over only when it is old", async (t) => {
+	const { file, acquire, read } = lockFolder(t);
+	(await acquire())();
+	for (const text of ["", '{"pid":12', "null", '{"pid":-1,"token":"x"}', '{"pid":"1"}']) {
+		writeFileSync(file, text);
+		await assert.rejects(acquire({ graceMs: 60_000, signal: AbortSignal.timeout(30) }), { name: "AbortError" }, text);
+		assert.equal(readFileSync(file, "utf8"), text);
+		const old = new Date(Date.now() - 120_000);
+		utimesSync(file, old, old);
+		const release = await acquire({ graceMs: 60_000 });
+		assert.equal(read().pid, process.pid);
+		release();
+	}
+});
+
+test("only the owner removes the Studio lock", async (t) => {
+	const { file, acquire } = lockFolder(t);
+	const release = await acquire();
+	const other = JSON.stringify({ pid: process.pid, token: "other" });
+	writeFileSync(file, other);
+	release();
+	assert.equal(readFileSync(file, "utf8"), other);
+
+	const stop = new AbortController();
+	const start = Date.now();
+	const waiting = assert.rejects(acquire({ pollMs: 60_000, signal: stop.signal }), { name: "AbortError" });
+	await sleep(20);
+	stop.abort();
+	await waiting;
+	assert.ok(Date.now() - start < 5000);
+	await assert.rejects(acquire({ signal: stop.signal }), { name: "AbortError" });
+	assert.equal(readFileSync(file, "utf8"), other);
+});
+
+test("runs that find the same dead Studio lock get Studio one after another", async (t) => {
+	const { folder, file, acquire } = lockFolder(t);
+	(await acquire())();
+	writeFileSync(file, JSON.stringify({ pid: deadPid(), token: "old" }));
+	// Real processes, because the race is between them. "inside" exists while one of them has the lock.
+	const code = `
+		import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+		import { acquireStudioLock } from ${JSON.stringify(new URL("../src/studio.mjs", import.meta.url).href)};
+		const [file, inside, go] = process.argv.slice(1);
+		console.log("ready");
+		while (!existsSync(go));
+		const release = await acquireStudioLock({ file, pollMs: 5, log() {} });
+		writeFileSync(inside, "", { flag: "wx" });
+		const mine = readFileSync(file, "utf8");
+		await new Promise((resolve) => setTimeout(resolve, 20));
+		if (JSON.parse(mine).pid !== process.pid || readFileSync(file, "utf8") !== mine) throw new Error("lost the lock");
+		rmSync(inside);
+		release();`;
+	const go = join(folder, "go");
+	const runs = Array.from({ length: 5 }, () => {
+		const child = spawn(process.execPath, ["--input-type=module", "-e", code, file, join(folder, "inside"), go], { stdio: ["ignore", "pipe", "pipe"] });
+		let errors = "";
+		child.stderr.on("data", (data) => (errors += data));
+		return { ready: once(child.stdout, "data"), done: once(child, "close").then(([status]) => ({ status, errors })) };
+	});
+	await Promise.all(runs.map((run) => run.ready));
+	writeFileSync(go, "");
+	for (const run of runs) assert.deepEqual(await run.done, { status: 0, errors: "" });
+	assert.deepEqual(readdirSync(join(folder, "home")), []);
 });
 
 test("init makes a project and refuses a folder in use", async () => {
@@ -209,6 +402,13 @@ test("research shows only sounds from the libraries", async (t) => {
 	assert.match(output, /11 +4 +Creak 11/);
 	assert.ok(!output.includes("Creak 12"));
 	assert.equal((await fakeResearch(t, ["--sounds", "creak"], [["marketplace/3", { data: [] }]])).code, 1);
+
+	const named = (id, name) => ({ asset: { id, name, duration: 4 }, creator: { id: 7462895450, name: "Maker" } });
+	const sorted = await fakeResearch(t, ["--sounds", "door Creak"], [
+		["marketplace/3", { data: [{ id: 11 }] }],
+		["items/details", { data: [named(1, "Dragon"), named(2, "Creak"), named(3, "Old DOOR creaking")] }],
+	]);
+	assert.equal(sorted.output.match(/Old DOOR|Creak {2}|Dragon/g).join(), "Old DOOR,Creak  ,Dragon");
 });
 
 test("research cleans names and checks its options", async (t) => {

@@ -1,11 +1,4 @@
--- Runs in the client. Touches the middle of a button. PATH and MS are filled in by the caller.
-local current = game:GetService("Players")
-for index, name in string.split(PATH, ".") do
-	current = if index == 1 and name == "LocalPlayer" then current.LocalPlayer else current:FindFirstChild(name)
-	if not current then
-		error(`{PATH}: nothing named {name}`, 0)
-	end
-end
+-- Runs in the client after reach.luau. Touches the middle of the button for MS milliseconds.
 local input = game:GetService("UserInputService"):CreateVirtualInput()
 input.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 local middle = current.AbsolutePosition + current.AbsoluteSize / 2

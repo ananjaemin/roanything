@@ -179,15 +179,19 @@ async function sounds(words) {
 	const ids = [];
 	// Asking for one creator at a time lets Roblox do the filtering, so a match is not lost behind uploads by others.
 	for (const creatorTargetId of Object.values(LIBRARIES)) {
-		const { data } = await get(`${address}/marketplace/3`, { limit: SHOWN, keyword: words, creatorType: "User", creatorTargetId });
+		const { data } = await get(`${address}/marketplace/3`, { limit: 30, keyword: words, creatorType: "User", creatorTargetId });
 		ids.push(...list(data, "sounds").map((sound) => number(sound.id, "sound id")));
 	}
 	if (ids.length === 0) throw new Error(`No sounds for "${words}" in the libraries ${Object.keys(LIBRARIES).join(" and ")}. Try other words.`);
 	const { data } = await get(`${address}/items/details`, { assetIds: ids.join(",") });
 	const found = list(data, "sound details").filter((sound) => Object.values(LIBRARIES).includes(sound.creator?.id));
 	if (found.length === 0) throw changed("no sound details from the libraries");
+	// The search matches loosely, so names with more of the words come first
+	const wanted = words.toLowerCase().split(/\s+/);
+	const fit = ({ asset }) => wanted.filter((word) => String(asset?.name).toLowerCase().includes(word)).length;
+	found.sort((a, b) => fit(b) - fit(a));
 	console.log(`\nSounds for "${words}"\n${"id".padEnd(15)}  seconds  name`);
-	for (const { asset, creator } of found) {
+	for (const { asset, creator } of found.slice(0, SHOWN * 2)) {
 		console.log(`${String(number(asset?.id, "sound id")).padEnd(15)}  ${String(number(asset.duration, "sound length")).padStart(7)}  ${clean(asset.name)}  (${clean(creator.name)})`);
 	}
 }

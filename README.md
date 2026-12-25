@@ -92,7 +92,7 @@ Agents often say "done" when a game does not even start. Here each step has to p
 | **`play`** | Does it work for players? | Clicks and taps through the game like a player, in its own Roblox Studio window. Fails on any error in the game's log |
 | **`report`** | Can I see the proof? | Results and screenshots on one HTML page |
 
-`init <folder>` creates a project, and `setup` downloads the tools it needs. `research "<words>"` lists similar Roblox games, `research --about <link>` shows what a game says about itself, `research --charts` shows what is popular and rising, and `research --sounds "<words>"` finds free sound effects.
+`init <folder>` creates a project, and `setup` downloads the tools it needs. `research "<words>"` lists similar Roblox games, `research --about <link>` shows what a game says about itself, `research --charts` shows what is popular and rising, and `research --sounds "<words>"` finds free sound effects. `model Head=head.png` makes a 3D model from a picture with Roblox Studio.
 
 <p align="center"><img src="docs/demo.svg" width="760" alt="roanything check, sim, play, report"></p>
 
@@ -136,7 +136,7 @@ RoAnything cannot tell you about:
 - **Security.** It catches common mistakes, not every one.
 - **Purchases.** A script cannot click Roblox's own purchase window.
 
-It does not publish games, spend Robux or touch your account.
+It does not publish games or spend Robux. Only `model` adds something to your account: the 3D models it makes, visible to you alone.
 
 > [!NOTE]
 > **Early version.** Everything is tested on Windows 11. On macOS with Apple silicon, `check` and `sim` are tested automatically, but `play` has not been tried.

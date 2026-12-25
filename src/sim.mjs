@@ -1,6 +1,6 @@
-import { existsSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { fingerprint, openProject, OUT, parse, runLuau, saveResult } from "./project.mjs";
+import { fingerprint, openProject, OUT, parse, projectFiles, runLuau, saveResult } from "./project.mjs";
 import { ensureTools } from "./tools.mjs";
 
 export const percent = (value) => `${Math.round(value * 100)}%`;
@@ -30,8 +30,50 @@ function exampleSeed(bot) {
 	return bot.wins / bot.games > bot.high ? bot.wonSeed : bot.lostSeed;
 }
 
+// Writes another value for one number and counts how often it was found
+export function swap(source, name, value) {
+	const number = new RegExp(`(?<![\\w.]|\\w\\.)((?:Rules\\.)?${name}\\s*(?::\\s*number\\s*)?=\\s*)-?[\\d.][\\w.]*`, "g");
+	let times = 0;
+	const changed = source.replace(number, (_, before) => {
+		times++;
+		return before + value;
+	});
+	return { changed, times };
+}
+
+// Plays a copy of the rules in which one number is different
+function playWith(tools, root, name, value, games) {
+	const copy = join(root, OUT, "try");
+	rmSync(copy, { recursive: true, force: true });
+	mkdirSync(join(copy, OUT), { recursive: true });
+	for (const part of ["src/shared", "sim", ".luaurc"]) if (existsSync(join(root, part))) cpSync(join(root, part), join(copy, part), { recursive: true });
+	let found = 0;
+	for (const file of ["src/shared", "sim"].flatMap((folder) => projectFiles(copy, folder)).filter((path) => path.endsWith(".luau"))) {
+		const { changed, times } = swap(readFileSync(join(copy, file), "utf8"), name, value);
+		if (times > 0) writeFileSync(join(copy, file), changed);
+		found += times;
+	}
+	if (found !== 1) throw new Error(`--try needs exactly one "${name} = number" in src/shared or sim, but found ${found}`);
+	const done = runLuau(tools, copy, "sim", [games, "1"], 1800);
+	if (!done.ok) throw new Error(done.output);
+	const { bots } = JSON.parse(readFileSync(join(copy, OUT, "sim-output.json"), "utf8"));
+	rmSync(copy, { recursive: true, force: true });
+	return bots;
+}
+
+function compare(tools, root, text, games) {
+	const [, name, values] = text.match(/^([A-Za-z_]\w*)=(-?[\d.]+(?:,-?[\d.]+)*)$/) ?? [];
+	if (!name) throw new Error("--try needs NAME=1,2,3");
+	for (const value of values.split(",")) {
+		const bots = playWith(tools, root, name, value, games);
+		console.log(`${name}=${value}  ${bots.map((bot) => `${bot.name} ${percent(bot.wins / bot.games)}${judge(bot) === "ok" ? "" : "!"}`).join(", ")}`);
+	}
+	console.log("! is outside the wanted range. Nothing was changed or saved: edit the number, then run sim again.");
+	return true;
+}
+
 export async function sim(args) {
-	const { options } = parse(args, { games: "number", seed: "number", bot: "text", fresh: "flag" });
+	const { options } = parse(args, { games: "number", seed: "number", bot: "text", fresh: "flag", try: "text" });
 	if (options.games && Number(options.games) < 100) throw new Error("--games needs at least 100 to say anything");
 	if (Boolean(options.bot) !== Boolean(options.seed)) throw new Error("--bot and --seed go together");
 	const { root } = openProject();
@@ -43,6 +85,8 @@ export async function sim(args) {
 		console.log(shown.output);
 		return shown.ok;
 	}
+
+	if (options.try) return compare(tools, root, options.try, options.games ?? "default");
 
 	const tested = fingerprint(root, "sim");
 	const output = join(root, OUT, "sim-output.json");
@@ -64,6 +108,10 @@ export async function sim(args) {
 		console.log(
 			`${bot.name.padEnd(width)}   ${percent(bot.wins / bot.games).padStart(4)}   ${`${least}-${most}`.padEnd(9)}   ${wanted.padEnd(9)}   ${bot.seconds.toFixed(0).padStart(6)}   ${bot.verdict}`,
 		);
+	}
+	for (const { name, games, endings } of bots.filter((bot) => bot.endings)) {
+		const most = Object.entries(endings).sort((a, b) => b[1] - a[1]).slice(0, 6);
+		console.log(`How it ended for "${name}": ${most.map(([ending, times]) => `${ending} ${percent(times / games)}`).join(", ")}`);
 	}
 	console.log(`${bots[0].games} games per bot, rounds ${firstSeed}-${firstSeed + bots[0].games - 1}${options.fresh ? " (fresh)" : ""}`);
 	for (const bot of bots) {

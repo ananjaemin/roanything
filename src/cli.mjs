@@ -5,6 +5,7 @@ import { sim } from "./sim.mjs";
 import { play } from "./play.mjs";
 import { report } from "./report.mjs";
 import { research } from "./research.mjs";
+import { model } from "./model.mjs";
 
 const HELP = `roanything <command>
 
@@ -14,17 +15,19 @@ const HELP = `roanything <command>
       --about <link>   Show what a game says about itself. Takes several links at once
       --charts [word]  Show what is popular, and what is new and rising
       --sounds "<w>"   Find free sound effects that any game may use
+  model <Name>=<picture> ...  Make 3D models from pictures with Roblox Studio (uploads them to your account)
   check [--fix]        Format, lint, types, safety rules, rule tests, build
   sim                  Let bots play hundreds of rounds without Studio and check the difficulty
       --games N        Rounds per bot
       --fresh          Use rounds that were not used while tuning
       --bot B --seed N Show one round step by step
+      --try NAME=2,3,4 Compare values of a number in src/shared without changing the file
   play [name] [--keep] Run play/*.mjs in real Roblox Studio with clicks, screenshots and error logs
   report               Put the latest results on one HTML page. Fails unless everything passed and is current
 
-Run check, sim, play and report inside a project folder.`;
+Run model, check, sim, play and report inside a project folder.`;
 
-const commands = { init, setup, research, check, sim, play, report };
+const commands = { init, setup, research, model, check, sim, play, report };
 
 export async function main(args) {
 	const [name, ...rest] = args;

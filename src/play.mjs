@@ -1,8 +1,8 @@
-import { mkdirSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, rmSync } from "node:fs";
 import { basename, join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
-import { fingerprint, openProject, OUT, parse, projectFiles, run, saveResult } from "./project.mjs";
+import { fingerprint, loadResult, openProject, OUT, parse, projectFiles, run, saveResult } from "./project.mjs";
 import { createStage, script } from "./stage.mjs";
 import { Studio } from "./studio.mjs";
 import { ensureTools } from "./tools.mjs";
@@ -21,7 +21,7 @@ async function loadScenario(root, file) {
 	return { name: basename(file, ".mjs"), script, players, device, orientation: orientation ?? "landscape", asked: orientation !== undefined, language };
 }
 
-async function runScenario(studio, scenario, shots, first) {
+async function runScenario(studio, scenario, shots, first, loose) {
 	const problems = [];
 	let warnings = [];
 	let session;
@@ -45,7 +45,7 @@ async function runScenario(studio, scenario, shots, first) {
 			await scenario.script(stage.api);
 			if (stage.counts.checks === 0) problems.push("The script checked nothing. Use waitFor, expect or checkLayout.");
 		} catch (error) {
-			problems.push(error.message);
+			problems.push(error.message, ...(await stage.describeFailure()));
 		}
 		const log = await stage.readLog();
 		problems.push(...log.errors);
@@ -58,6 +58,7 @@ async function runScenario(studio, scenario, shots, first) {
 	} catch (error) {
 		problems.push(`Could not stop the playtest: ${error.message}`);
 	}
+	problems.push(...loose.splice(0).map((error) => `A step was not awaited and failed: ${error?.message ?? error}`));
 	return { name: scenario.name, ok: problems.length === 0, log: stage?.log ?? [], problems, warnings };
 }
 
@@ -72,9 +73,17 @@ export async function play(args) {
 	for (const file of wanted) scenarios.push(await loadScenario(root, file));
 	const tools = await ensureTools();
 
-	rmSync(join(root, OUT, "shots"), { recursive: true, force: true });
-	rmSync(join(root, OUT, "results", "play.json"), { force: true });
+	const tested = fingerprint(root, "play");
+	// Running a few scripts again keeps the results of the others, as long as nothing has changed since.
+	const last = loadResult(root, "play");
+	const others = (name) => !scenarios.some((scenario) => scenario.name === name);
+	const kept = last?.fingerprint === tested ? last.scenarios.filter((result) => others(result.name)) : [];
+	const shots = kept.length > 0 ? last.shots.filter((shot) => others(shot.scenario) && existsSync(join(root, OUT, "shots", shot.file))) : [];
 	mkdirSync(join(root, OUT, "shots"), { recursive: true });
+	for (const file of readdirSync(join(root, OUT, "shots"))) {
+		if (!shots.some((shot) => shot.file === file)) rmSync(join(root, OUT, "shots", file), { recursive: true });
+	}
+	rmSync(join(root, OUT, "results", "play.json"), { force: true });
 	for (const old of readdirSync(join(root, OUT)).filter((file) => /-play-\d+\.rbxl(\.lock)?$/.test(file))) {
 		try {
 			rmSync(join(root, OUT, old)); // from a run that was killed
@@ -82,30 +91,31 @@ export async function play(args) {
 			// still open in Studio after "play --keep"
 		}
 	}
-	const tested = fingerprint(root, "play");
 	const place = join(root, OUT, `${name}-play-${Date.now()}.rbxl`);
 	const built = run(tools.rojo, ["build", "default.project.json", "-o", place], root);
 	if (!built.ok) throw new Error(built.output);
 
 	const studio = new Studio(place);
-	// Ctrl+C, or a promise the script forgot to await, must not leave Studio windows behind.
-	const interrupted = async (reason) => {
-		console.error(reason instanceof Error ? `\nA step was not awaited and failed: ${reason.message}` : "\nStopped");
+	// Ctrl+C must not leave Studio windows behind.
+	const interrupted = async () => {
+		console.error("\nStopped");
 		await Promise.race([studio.restoreDevice().catch(() => {}), sleep(5000)]);
 		studio.close();
 		process.exit(1);
 	};
-	const events = ["SIGINT", "SIGTERM", "unhandledRejection"];
+	const events = ["SIGINT", "SIGTERM"];
 	for (const event of events) process.once(event, interrupted);
+	// Steps that a script did not await fail on their own, some only when Studio closes. They must not end the run.
+	const loose = [];
+	process.on("unhandledRejection", (error) => loose.push(error));
 
 	const results = [];
-	const shots = [];
 	try {
 		console.log("Opening Studio");
-		await studio.open();
+		await studio.open(options.keep);
 		for (const scenario of scenarios) {
 			console.log(`     --- ${scenario.name}`);
-			const result = await runScenario(studio, scenario, shots, results.length === 0);
+			const result = await runScenario(studio, scenario, shots, results.length === 0, loose);
 			results.push(result);
 			console.log(`${result.ok ? "ok  " : "FAIL"} ${result.name}`);
 			for (const problem of result.problems) console.log(problem.replace(/^/gm, "     "));
@@ -117,8 +127,9 @@ export async function play(args) {
 		if (options.keep) console.log(`Studio left open with ${basename(place)}`);
 		for (const event of events) process.off(event, interrupted);
 	}
-	const skipped = files.filter((file) => !wanted.includes(file)).map((file) => basename(file, ".mjs"));
-	const ok = results.every((result) => result.ok);
-	saveResult(root, "play", tested, { ok, scenarios: results, shots, skipped });
-	return ok;
+	if (kept.length > 0) console.log(`Kept from the last run: ${kept.map((result) => `${result.name} (${result.ok ? "ok" : "failed"})`).join(", ")}`);
+	const all = [...kept, ...results].sort((a, b) => a.name.localeCompare(b.name));
+	const skipped = files.map((file) => basename(file, ".mjs")).filter((name) => !all.some((result) => result.name === name));
+	saveResult(root, "play", tested, { ok: all.every((result) => result.ok), scenarios: all, shots, skipped });
+	return results.every((result) => result.ok);
 }

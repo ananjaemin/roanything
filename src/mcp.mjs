@@ -65,8 +65,19 @@ export class StudioMcp {
 	}
 
 	async call(name, args = {}, seconds) {
-		const result = await this.#request("tools/call", { name, arguments: args }, seconds);
-		const text = result.content.filter((part) => part.type === "text").map((part) => part.text).join("\n");
+		const till = Date.now() + 45_000;
+		let result, text;
+		for (;;) {
+			result = await this.#request("tools/call", { name, arguments: args }, seconds);
+			text = result.content.filter((part) => part.type === "text").map((part) => part.text).join("\n");
+			// All Studios on a computer share one connection. When the program that holds it ends, such as another
+			// playtest, the rest are gone for some seconds. Nothing was run then, so asking again is safe.
+			if (!result.isError || !text.includes("No Roblox Studio instances are connected") || Date.now() > till) break;
+			if (!this.lost) console.log("     Studio is out of reach, waiting for it to come back");
+			this.lost = true;
+			await new Promise((resolve) => setTimeout(resolve, 1000));
+		}
+		this.lost = false;
 		if (result.isError) throw new Error(`${name}: ${text}`);
 		return { text, image: result.content.find((part) => part.type === "image") };
 	}

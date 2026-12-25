@@ -92,7 +92,7 @@ my-game/
 | **`play`** | 플레이어가 실제로 할 수 있나? | 별도 Roblox Studio 창에서 플레이어처럼 클릭하고 터치합니다. 게임 로그에 오류가 있으면 실패합니다 |
 | **`report`** | 증거를 볼 수 있나? | 결과와 화면을 HTML 한 장으로 모읍니다 |
 
-`init <폴더>`는 프로젝트를 만들고, `setup`은 필요한 도구를 내려받습니다. `research "<검색어>"`는 비슷한 Roblox 게임을, `research --about <링크>`는 그 게임의 소개 글을, `research --charts`는 인기 게임과 새로 뜨는 게임을, `research --sounds "<검색어>"`는 무료 효과음을 찾아 줍니다.
+`init <폴더>`는 프로젝트를 만들고, `setup`은 필요한 도구를 내려받습니다. `research "<검색어>"`는 비슷한 Roblox 게임을, `research --about <링크>`는 그 게임의 소개 글을, `research --charts`는 인기 게임과 새로 뜨는 게임을, `research --sounds "<검색어>"`는 무료 효과음을 찾아 줍니다. `model Head=head.png`는 Roblox Studio로 그림을 3D 모델로 만듭니다.
 
 <p align="center"><img src="docs/demo.svg" width="760" alt="roanything check, sim, play, report"></p>
 
@@ -136,7 +136,7 @@ RoAnything이 알려 주지 못하는 것입니다.
 - **보안.** 흔한 실수는 잡지만 전부 잡지는 못합니다.
 - **결제.** 로블록스 결제창은 스크립트로 누를 수 없습니다.
 
-게임을 게시하거나, Robux를 쓰거나, 계정을 건드리지 않습니다.
+게임을 게시하거나 Robux를 쓰지 않습니다. 계정에 무언가를 올리는 명령은 `model`뿐이고, 만든 3D 모델이 나만 볼 수 있게 올라갑니다.
 
 > [!NOTE]
 > **초기 버전입니다.** Windows 11에서는 모든 기능을 시험했습니다. Apple 칩 macOS에서는 `check`와 `sim`만 자동으로 시험하고, `play`는 아직 시험하지 않았습니다.

@@ -92,7 +92,7 @@ my-game/
 | **`play`** | 玩家真的能玩吗？ | 在独立的 Roblox Studio 窗口中像玩家一样点击和触摸。游戏日志中出现任何错误都会失败 |
 | **`report`** | 能看到证据吗？ | 把结果和截图汇总到一个 HTML 页面 |
 
-`init <文件夹>` 用来创建项目，`setup` 用来下载所需工具。`research "<关键词>"` 列出类似的 Roblox 游戏，`research --about <链接>` 显示某个游戏的介绍，`research --charts` 显示热门游戏和新近上升的游戏，`research --sounds "<关键词>"` 查找免费音效。
+`init <文件夹>` 用来创建项目，`setup` 用来下载所需工具。`research "<关键词>"` 列出类似的 Roblox 游戏，`research --about <链接>` 显示某个游戏的介绍，`research --charts` 显示热门游戏和新近上升的游戏，`research --sounds "<关键词>"` 查找免费音效。`model Head=head.png` 用 Roblox Studio 把图片做成 3D 模型。
 
 <p align="center"><img src="docs/demo.svg" width="760" alt="roanything check, sim, play, report"></p>
 
@@ -136,7 +136,7 @@ export default async function ({ player, waitFor, expect }) {
 - **安全性。** 能发现常见错误，但不是全部。
 - **购买流程。** 脚本无法点击 Roblox 自己的购买窗口。
 
-它不会发布游戏、花费 Robux 或改动你的账号。
+它不会发布游戏或花费 Robux。只有 `model` 会往你的账号里添加内容：它做出的 3D 模型，仅你自己可见。
 
 > [!NOTE]
 > **早期版本。** 所有功能都在 Windows 11 上测试过。在 Apple 芯片的 macOS 上，`check` 和 `sim` 有自动测试，但 `play` 还没有试过。
