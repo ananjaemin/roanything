@@ -17,7 +17,7 @@ const body = {
 			? `<pre>${escape(result.error)}</pre>`
 			: `<table><tr><th>Bot</th><th>Games</th><th>Wins</th><th>Likely</th><th>Wanted</th><th>Average length</th><th>Result</th></tr>${result.bots
 					.map((bot) => {
-						return `<tr><td>${escape(bot.name)}</td><td>${bot.games}</td><td>${percent(bot.wins / bot.games)}</td><td>${likely(bot).join(" to ")}</td><td>${percent(bot.low)} to ${percent(bot.high)}</td><td>${bot.seconds.toFixed(0)}s</td><td class="${mark(bot.verdict === "ok")}">${escape(bot.verdict)}</td></tr>`;
+						return `<tr><td>${escape(bot.name)}</td><td>${bot.games}</td><td>${percent(bot.wins / bot.games)}</td><td>${likely(bot).join(" to ")}</td><td>${percent(bot.low, 2)} to ${percent(bot.high, 2)}</td><td>${bot.seconds.toFixed(0)}s</td><td class="${mark(bot.verdict === "ok")}">${escape(bot.verdict)}</td></tr>`;
 					})
 					.join("")}</table>${result.fresh ? "<p>Fresh rounds that were not used while tuning.</p>" : ""}`,
 	play: (result, root) =>

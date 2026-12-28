@@ -25,7 +25,7 @@ end
 
 3. `deps.load` must wait while the player's save is still loading, and return nil only when the player left. Roblox sends unfinished receipts the moment a player joins and does not try again by itself, so giving up early means they paid for nothing.
 4. `deps.save` must return true only after the data is really stored. Returning true early loses the purchase when the server crashes.
-5. Never shorten the `receipts` list. Roblox keeps an unfinished purchase without a time limit and does not refund it, so its receipt can come again after hundreds of others. A thousand purchases take about 40 KB of the 4 MB that one save can hold.
+5. Never shorten the `receipts` list. Roblox keeps an unfinished purchase without a time limit and does not refund it, so its receipt can come again after hundreds of others. A thousand purchases take about 40 KB of the 4 MB that one save can hold, together with the rest of the save. After `MOST` purchases (50,000) by one player, new ones are paid but not granted until you raise it.
 
 Things that run out, such as a boost for the whole server, belong in the buyer's save until they are used up. Kept only in the server's memory, they are gone when it restarts.
 

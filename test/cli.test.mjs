@@ -63,13 +63,11 @@ test("sim verdicts", () => {
 	// 0% and 100% cannot be proven, so one round that goes the other way fails and none in all rounds passes
 	const never = { ...bot, wins: 0, low: 0, high: 0 };
 	assert.equal(judge(never), "ok");
-	assert.equal(judge(never, false), "unclear");
 	assert.equal(judge({ ...never, wins: 1 }), "too easy");
 	assert.equal(judge({ ...never, high: 0.001 }), "unclear", "more games can prove this one");
 	assert.equal(judge({ ...never, games: 5000, high: 0.001 }), "ok");
 	const always = { ...bot, wins: 500, low: 1, high: 1 };
 	assert.equal(judge(always), "ok");
-	assert.equal(judge(always, false), "unclear");
 	assert.equal(judge({ ...always, wins: 499 }), "too hard");
 	assert.equal(judge({ ...bot, low: 0, high: 1 }), "ok");
 	assert.equal(judge({ ...bot, low: 0.5, high: 0.5 }), "unclear", "no number of rounds proves exactly 50%");
@@ -87,13 +85,14 @@ function verdictsAt(rate, most) {
 	const total = { rounds: 0, ok: 0, unclear: 0, "too hard": 0, "too easy": 0 };
 	let open = [1]; // the chance to be undecided with this many wins
 	for (const look of [...LOOKS.filter((look) => look < most), most]) {
-		total.rounds += look * open.reduce((sum, chance) => sum + chance);
-		const more = binomial(look - open.length + 1, rate);
+		const rounds = look - open.length + 1;
+		total.rounds += rounds * open.reduce((sum, chance) => sum + chance);
+		const more = binomial(rounds, rate);
 		const next = Array(look + 1).fill(0);
 		open.forEach((chance, wins) => chance > 0 && more.forEach((other, extra) => (next[wins + extra] += chance * other)));
 		open = next.map((chance, wins) => {
 			if (chance < 1e-12) return 0;
-			const verdict = judge({ stalled: 0, wins, games: look, low: 0.2, high: 0.6 }, look === most);
+			const verdict = judge({ stalled: 0, wins, games: look, low: 0.2, high: 0.6 });
 			if (verdict === "unclear" && look < most) return chance;
 			total[verdict] += chance;
 			return 0;

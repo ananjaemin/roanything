@@ -3,9 +3,9 @@ import { join } from "node:path";
 import { fingerprint, openProject, OUT, parse, projectFiles, runLuau, saveResult } from "./project.mjs";
 import { ensureTools } from "./tools.mjs";
 
-export const percent = (value) => `${Math.round(value * 100)}%`;
+export const percent = (value, digits = 0) => `${Number((value * 100).toFixed(digits))}%`;
 
-// A bot stops after this many games when its verdict is clear. The last look is always at all games that were asked for.
+// A bot stops after this many games when its verdict is clear. The last look is at all games that were asked for.
 export const LOOKS = [150, 500];
 // Chance that luck alone moves one end of the likely range past the true win rate. Three looks make it 5%.
 const LUCK = 0.05 / 3;
@@ -43,14 +43,14 @@ export function likely({ wins, games }) {
 
 // "ok" needs the whole likely range inside the wanted one. A win rate of 18% where 20-60% is wanted passes less than once
 // in 200 runs, and still only about 2% of the time in ten --fresh runs, so nothing has to count the runs.
-export function judge({ wins, games, stalled, low, high }, last = true) {
+export function judge({ wins, games, stalled, low, high }) {
 	if (stalled > 0) return "never ends";
 	const [least, most] = interval(wins, games);
 	if (least >= low && most <= high) return "ok";
 	if (most < low) return "too hard";
 	if (least > high) return "too easy";
 	// No number of games proves exactly 0% or 100%. Not one game that went the other way has to be enough.
-	if (last && ((high === 0 && wins === 0) || (low === 1 && wins === games))) return "ok";
+	if ((high === 0 && wins === 0) || (low === 1 && wins === games)) return "ok";
 	return "unclear";
 }
 
@@ -81,23 +81,16 @@ export function swap(source, name, value) {
 	return { changed, times };
 }
 
-// Plays until each bot has a clear verdict or has used all games. Later looks play the first games again, which gives the
-// same results and leaves nothing to add up.
+// Lets every bot play until its verdict is clear or it has used all games
 function playGames(tools, root, games = "default", firstSeed = 1, print = () => {}) {
+	const looks = LOOKS.map((look) => [look, Array.from({ length: look + 1 }, (_, wins) => interval(wins, look))]);
+	writeFileSync(join(root, OUT, "sim-looks.json"), JSON.stringify(Object.fromEntries(looks)));
 	const output = join(root, OUT, "sim-output.json");
-	let bots = [];
-	for (const look of [...LOOKS, 1e9]) {
-		const open = bots.filter((bot) => bot.verdict === "unclear").map((bot) => bot.name);
-		rmSync(output, { force: true });
-		const done = runLuau(tools, root, "sim", [games, firstSeed, look, ...open].map(String), 1800);
-		if (!done.ok) throw new Error(done.output);
-		if (done.output) print(done.output);
-		const { most, bots: played } = JSON.parse(readFileSync(output, "utf8"));
-		const now = new Map(played.map((bot) => [bot.name, { ...bot, verdict: judge(bot, look >= most) }]));
-		bots = open.length > 0 ? bots.map((bot) => now.get(bot.name) ?? bot) : [...now.values()];
-		if (look >= most || bots.every((bot) => bot.verdict !== "unclear")) break;
-	}
-	return bots;
+	rmSync(output, { force: true });
+	const done = runLuau(tools, root, "sim", [String(games), String(firstSeed)], 1800);
+	if (!done.ok) throw new Error(done.output);
+	if (done.output) print(done.output);
+	return JSON.parse(readFileSync(output, "utf8")).bots.map((bot) => ({ ...bot, verdict: judge(bot) }));
 }
 
 // Plays a copy of the rules in which one number is different
@@ -138,7 +131,7 @@ export async function sim(args) {
 	const tools = await ensureTools();
 
 	if (options.bot) {
-		const shown = runLuau(tools, root, "sim", ["show", options.bot, options.seed], 120);
+		const shown = runLuau(tools, root, "sim", ["1", "1", options.bot, options.seed], 120);
 		console.log(shown.output);
 		return shown.ok;
 	}
@@ -159,7 +152,7 @@ export async function sim(args) {
 	const width = Math.max(...bots.map((bot) => bot.name.length));
 	console.log(`${"bot".padEnd(width)}   games   wins   likely      wanted      seconds`);
 	for (const bot of bots) {
-		const wanted = `${percent(bot.low)}-${percent(bot.high)}`;
+		const wanted = `${percent(bot.low, 2)}-${percent(bot.high, 2)}`;
 		console.log(
 			`${bot.name.padEnd(width)}   ${String(bot.games).padStart(5)}   ${percent(bot.wins / bot.games).padStart(4)}   ${likely(bot).join("-").padEnd(9)}   ${wanted.padEnd(9)}   ${bot.seconds.toFixed(0).padStart(6)}   ${bot.verdict}`,
 		);

@@ -4,13 +4,9 @@ local process = require("@lune/process")
 local serde = require("@lune/serde")
 local game = require("../sim/game")
 
--- Either "show", a bot and a seed, or: most games ("default" leaves it to the game), first seed, games for now, and
--- the bots that play (all when none is named)
-local args = process.args
-local showBot, showSeed = if args[1] == "show" then args[2] else nil, tonumber(args[3])
-local most = tonumber(args[1]) or game.games or 500
-local firstSeed = tonumber(args[2]) or 1
-local games = math.min(most, tonumber(args[3]) or most)
+local games = tonumber(process.args[1]) or game.games or 500
+local firstSeed = tonumber(process.args[2]) or 1
+local showBot, showSeed = process.args[3], tonumber(process.args[4])
 local maxSteps = game.maxSteps or 100000
 
 local function need(condition, message)
@@ -28,7 +24,7 @@ end
 need(type(game.secondsPerStep) == "number" and game.secondsPerStep > 0, "secondsPerStep must be a number above 0")
 need(type(game.bots) == "table" and #game.bots >= 2, "bots needs at least two bots")
 
-need(showBot or most >= 100, "games must be at least 100, or the win rates mean nothing")
+need(showBot or (games >= 100 and games % 1 == 0), "games must be a whole number of at least 100, or the win rates mean nothing")
 
 need(game.ending == nil or type(game.ending) == "function", "ending must be a function")
 
@@ -122,11 +118,10 @@ if showBot then
 	need(false, `no bot named {showBot}`)
 end
 
+-- looks["150"][wins + 1] is where the true win rate probably is after 150 games with this many wins
+local looks = serde.decode("json", fs.readFile(".roanything/sim-looks.json"))
 local results = {}
 for _, bot in bots do
-	if #args > 3 and not table.find(args, bot.name, 4) then
-		continue
-	end
 	local wins, stalled, steps, played = 0, 0, 0, games
 	local example, endings = {}, {}
 	for seed = firstSeed, firstSeed + games - 1 do
@@ -148,6 +143,15 @@ for _, bot in bots do
 				break
 			end
 		end
+		-- Stop when that is wholly inside or outside the wanted range: more games would not change the verdict
+		local look = looks[tostring(seed - firstSeed + 1)]
+		if look then
+			local least, most = look[wins + 1][1], look[wins + 1][2]
+			if (least >= bot.win[1] and most <= bot.win[2]) or most < bot.win[1] or least > bot.win[2] then
+				played = seed - firstSeed + 1
+				break
+			end
+		end
 	end
 	table.insert(results, {
 		name = bot.name,
@@ -163,4 +167,4 @@ for _, bot in bots do
 		endings = if game.ending then endings else nil,
 	})
 end
-fs.writeFile(".roanything/sim-output.json", serde.encode("json", { most = most, bots = results }))
+fs.writeFile(".roanything/sim-output.json", serde.encode("json", { firstSeed = firstSeed, bots = results }))

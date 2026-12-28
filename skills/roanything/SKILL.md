@@ -51,7 +51,7 @@ When a script fails, `play` adds the positions, attributes and texts of that mom
 - If better play does not win more often, fix the rules, not the ranges and not the bots. After two number changes without progress, change a rule.
 - Bots always play the same rounds, so numbers can fit those rounds by accident. Finish with `roanything sim --fresh`.
 - A run that gets riskier the longer it lasts needs a reason to go on at every moment, such as the next find in sight, and must show what turning back costs.
-- A bot is "ok" when its whole likely range is inside the wanted one. It then stops early, often after 150 games. The `games` in `sim/game.luau` and `--games` are the most it plays.
+- A bot is "ok" when its whole likely range is inside the wanted one. For exactly 0% or 100%, which nothing can prove, it is enough that no game went the other way. A clear bot stops early, often after 150 games. The `games` in `sim/game.luau` and `--games` are the most it plays. After few games a rare round that never ends can go unnoticed.
 - "unclear" is not a pass: the win rate is too close to the edge of its range to tell. Use `--games 2000`. If that is still unclear, change a number to move the win rate away from the edge, or widen the range. Do not repeat `--fresh` until it passes by luck.
 
 ## Playtest scripts
