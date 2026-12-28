@@ -12,7 +12,7 @@ import { render, stateOf } from "../src/report.mjs";
 import { clean } from "../src/research.mjs";
 import { scan } from "../src/safety.mjs";
 import { readJob } from "../src/model.mjs";
-import { judge, swap } from "../src/sim.mjs";
+import { judge, LOOKS, swap } from "../src/sim.mjs";
 import { createStage } from "../src/stage.mjs";
 import { acquireStudioLock, crashes } from "../src/studio.mjs";
 
@@ -57,8 +57,61 @@ test("sim verdicts", () => {
 	assert.equal(judge(bot), "ok");
 	assert.equal(judge({ ...bot, wins: 100 }), "too hard");
 	assert.equal(judge({ ...bot, wins: 400 }), "too easy");
-	assert.match(judge({ ...bot, wins: 305 }), /unclear/);
+	for (const wins of [180, 205, 295, 305]) assert.equal(judge({ ...bot, wins }), "unclear", `${wins} wins`);
 	assert.equal(judge({ ...bot, stalled: 2 }), "never ends");
+
+	// 0% and 100% cannot be proven, so one round that goes the other way fails and none in all rounds passes
+	const never = { ...bot, wins: 0, low: 0, high: 0 };
+	assert.equal(judge(never), "ok");
+	assert.equal(judge(never, false), "unclear");
+	assert.equal(judge({ ...never, wins: 1 }), "too easy");
+	assert.equal(judge({ ...never, high: 0.001 }), "unclear", "more games can prove this one");
+	assert.equal(judge({ ...never, games: 5000, high: 0.001 }), "ok");
+	const always = { ...bot, wins: 500, low: 1, high: 1 };
+	assert.equal(judge(always), "ok");
+	assert.equal(judge(always, false), "unclear");
+	assert.equal(judge({ ...always, wins: 499 }), "too hard");
+	assert.equal(judge({ ...bot, low: 0, high: 1 }), "ok");
+	assert.equal(judge({ ...bot, low: 0.5, high: 0.5 }), "unclear", "no number of rounds proves exactly 50%");
+});
+
+// Chance of every number of wins in this many rounds
+function binomial(rounds, rate) {
+	const logs = [rounds * Math.log(1 - rate)];
+	for (let wins = 1; wins <= rounds; wins++) logs.push(logs[wins - 1] + Math.log(((rounds - wins + 1) * rate) / (wins * (1 - rate))));
+	return logs.map(Math.exp);
+}
+
+// The exact chance of each verdict for a bot wanted at 20-60% that really wins this often, over every way its rounds can go
+function verdictsAt(rate, most) {
+	const total = { rounds: 0, ok: 0, unclear: 0, "too hard": 0, "too easy": 0 };
+	let open = [1]; // the chance to be undecided with this many wins
+	for (const look of [...LOOKS.filter((look) => look < most), most]) {
+		total.rounds += look * open.reduce((sum, chance) => sum + chance);
+		const more = binomial(look - open.length + 1, rate);
+		const next = Array(look + 1).fill(0);
+		open.forEach((chance, wins) => chance > 0 && more.forEach((other, extra) => (next[wins + extra] += chance * other)));
+		open = next.map((chance, wins) => {
+			if (chance < 1e-12) return 0;
+			const verdict = judge({ stalled: 0, wins, games: look, low: 0.2, high: 0.6 }, look === most);
+			if (verdict === "unclear" && look < most) return chance;
+			total[verdict] += chance;
+			return 0;
+		});
+	}
+	assert.ok(Math.abs(total.ok + total.unclear + total["too hard"] + total["too easy"] - 1) < 1e-6);
+	return total;
+}
+
+test("sim hardly ever passes a win rate outside the range, and is quick about a good one", () => {
+	for (const most of [500, 2000]) {
+		assert.ok(verdictsAt(0.18, most).ok <= 0.005, `18% passes ${verdictsAt(0.18, most).ok}`);
+		assert.ok(verdictsAt(0.62, most).ok <= 0.006, `62% passes ${verdictsAt(0.62, most).ok}`);
+		const good = verdictsAt(0.4, most);
+		assert.ok(good.ok >= 0.99 && good.rounds <= 200, JSON.stringify(good));
+		// Right on the edge a pass is wrong half of the time, so it has to stay rare however often it is looked at
+		for (const edge of [0.2, 0.6]) assert.ok(verdictsAt(edge, most).ok <= 0.05);
+	}
 });
 
 test("sim changes one number of the rules", () => {
@@ -91,6 +144,7 @@ test("the report only passes what ran, passed and is current", () => {
 	assert.equal(stateOf(null, "now").ok, false);
 	assert.equal(stateOf(result, "later").ok, false);
 	assert.equal(stateOf({ ...result, ok: false }, "now").ok, false);
+	assert.equal(stateOf({ ...result, ok: false, next: "Cannot tell yet" }, "now").text, "Cannot tell yet");
 	assert.equal(stateOf({ ...result, skipped: ["trade"] }, "now").ok, false);
 	const check = { ...result, at: "", notes: [], steps: [{ step: "<b>", ok: true, output: "" }] };
 	assert.ok(!render("game", { check }, { check: "now" }, ".").includes("Passed: <b>"));

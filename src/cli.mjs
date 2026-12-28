@@ -18,7 +18,7 @@ const HELP = `roanything <command>
   model <Name>=<picture> ...  Make 3D models from pictures with Roblox Studio (uploads them to your account)
   check [--fix]        Format, lint, types, safety rules, rule tests, build
   sim                  Let bots play hundreds of rounds without Studio and check the difficulty
-      --games N        Rounds per bot
+      --games N        Most rounds per bot. A bot stops early when its verdict is clear
       --fresh          Use rounds that were not used while tuning
       --bot B --seed N Show one round step by step
       --try NAME=2,3,4 Compare values of a number in src/shared without changing the file

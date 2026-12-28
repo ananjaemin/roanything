@@ -49,4 +49,21 @@ return {
 	["unknown products are not marked as granted"] = function()
 		assert(not shop().buy("a", 999))
 	end,
+	["an old purchase is not granted twice after many others"] = function()
+		local s = shop()
+		s.saves = false
+		assert(not s.buy("first"))
+		s.saves = true
+		for i = 1, 1000 do
+			assert(s.buy(`other {i}`))
+		end
+		assert(s.buy("first") and s.data.coins == 1001 * 100)
+	end,
+	["a full list grants nothing instead of forgetting"] = function()
+		local s = shop()
+		s.data.receipts = table.create(Receipts.MOST - 1, "old")
+		assert(s.buy("last") and s.data.coins == 100)
+		assert(not s.buy("new") and s.data.coins == 100)
+		assert(s.buy("last") and s.data.coins == 100)
+	end,
 }

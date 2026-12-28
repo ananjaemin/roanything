@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fingerprint, loadResult, openProject, OUT, parse } from "./project.mjs";
-import { interval, percent } from "./sim.mjs";
+import { likely, percent } from "./sim.mjs";
 
 const escape = (text) => String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const mark = (ok) => (ok ? "ok" : "bad");
@@ -17,8 +17,7 @@ const body = {
 			? `<pre>${escape(result.error)}</pre>`
 			: `<table><tr><th>Bot</th><th>Games</th><th>Wins</th><th>Likely</th><th>Wanted</th><th>Average length</th><th>Result</th></tr>${result.bots
 					.map((bot) => {
-						const likely = interval(bot.wins, bot.games).map(percent).join(" to ");
-						return `<tr><td>${escape(bot.name)}</td><td>${bot.games}</td><td>${percent(bot.wins / bot.games)}</td><td>${likely}</td><td>${percent(bot.low)} to ${percent(bot.high)}</td><td>${bot.seconds.toFixed(0)}s</td><td class="${mark(bot.verdict === "ok")}">${escape(bot.verdict)}</td></tr>`;
+						return `<tr><td>${escape(bot.name)}</td><td>${bot.games}</td><td>${percent(bot.wins / bot.games)}</td><td>${likely(bot).join(" to ")}</td><td>${percent(bot.low)} to ${percent(bot.high)}</td><td>${bot.seconds.toFixed(0)}s</td><td class="${mark(bot.verdict === "ok")}">${escape(bot.verdict)}</td></tr>`;
 					})
 					.join("")}</table>${result.fresh ? "<p>Fresh rounds that were not used while tuning.</p>" : ""}`,
 	play: (result, root) =>
@@ -42,7 +41,7 @@ const titles = { check: "Code checks", sim: "Difficulty", play: "Playtest in Rob
 export function stateOf(result, current) {
 	if (!result) return { ok: false, text: "Not run" };
 	if (result.fingerprint !== current) return { ok: false, text: "Out of date: the game changed after this run" };
-	if (!result.ok) return { ok: false, text: "Failed" };
+	if (!result.ok) return { ok: false, text: result.next ?? "Failed" };
 	if (result.skipped?.length > 0) return { ok: false, text: `Partly run. Left out: ${result.skipped.join(", ")}` };
 	return { ok: true, text: "Passed" };
 }

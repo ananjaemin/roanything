@@ -9,9 +9,10 @@ export type Deps<D> = {
 	save: (userId: number) -> boolean, -- true once the data is stored
 }
 
-local KEEP = 100
-
-local Receipts = {}
+-- No id is ever forgotten: Roblox keeps an unfinished purchase forever, so its receipt can come again at any time.
+-- An id takes about 40 bytes of the 4 MB that one save can hold. A full list grants nothing new, because a save that is
+-- too big would lose everything. Roblox does not refund those purchases, but sends them again once MOST is raised.
+local Receipts = { MOST = 50000 }
 
 function Receipts.process<D>(receipt: Receipt, deps: Deps<D & Data>): boolean
 	local data = deps.load(receipt.PlayerId)
@@ -20,11 +21,11 @@ function Receipts.process<D>(receipt: Receipt, deps: Deps<D & Data>): boolean
 		return false
 	end
 	if not table.find(data.receipts, receipt.PurchaseId) then
+		if #data.receipts >= Receipts.MOST then
+			return false
+		end
 		grant(data)
 		table.insert(data.receipts, receipt.PurchaseId)
-		if #data.receipts > KEEP then
-			table.remove(data.receipts, 1)
-		end
 	end
 	return deps.save(receipt.PlayerId)
 end

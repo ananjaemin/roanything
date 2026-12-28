@@ -11,7 +11,7 @@ local function chaser(mistakes: number)
 end
 
 return {
-	games = 500,
+	games = 500, -- at most, for each bot
 	secondsPerStep = SECONDS,
 	new = function(seed) -- also gets the bot, so that bots can differ in team size
 		local state = Rules.new(seed)

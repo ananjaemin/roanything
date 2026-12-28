@@ -31,6 +31,8 @@ const BUGS = {
 		["win never happens", R, "state.caught >= Rules.GOAL", "state.caught > Rules.GOAL + 5", "FAIL catching"],
 		["purchase granted twice", P, "if not table.find(data.receipts, receipt.PurchaseId) then", "if true then", "FAIL the same purchase"],
 		["purchase lost on failed save", P, "return deps.save(receipt.PlayerId)", "deps.save(receipt.PlayerId)\n\treturn true", "FAIL a failed save"],
+		["old purchase forgotten", P, "table.insert(data.receipts, receipt.PurchaseId)", "table.insert(data.receipts, receipt.PurchaseId)\n\t\tif #data.receipts > 100 then\n\t\t\ttable.remove(data.receipts, 1)\n\t\tend", "FAIL an old purchase"],
+		["full list grants anyway", P, "if #data.receipts >= Receipts.MOST then", "if false then", "FAIL a full list"],
 	],
 	sim: [
 		["wrong taps are free", R, "MISS_COST = 0.6", "MISS_COST = -0.3", "too easy"],
@@ -38,6 +40,8 @@ const BUGS = {
 		["far too fast", R, "LAST_WINDOW = 1.1", "LAST_WINDOW = 0.3", "too hard"],
 		["far too slow", R, "LAST_WINDOW = 1.1", "LAST_WINDOW = 4", "too easy"],
 		["one button wins", R, "if cell ~= state.target then", "if cell ~= state.target and cell ~= 13 then", "only taps the middle"],
+		// Wins 37% of the first 500 rounds, but 35% of 5000: luck must not pass it
+		["just outside the range", B, "win = { 0.2, 0.6 }", "win = { 0.36, 0.6 }", "unclear"],
 		["misspelled status", B, "return state.phase", 'return if state.phase == "lost" then "lose" else state.phase', "status returned"],
 		["missing win range", B, "win = { 0, 0.02 }", "win = { 0 }", "between 0 and 1"],
 	],

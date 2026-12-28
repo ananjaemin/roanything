@@ -46,12 +46,13 @@ When a script fails, `play` adds the positions, attributes and texts of that mom
 - Choose the wanted win rates before you look at results. Doing nothing and random play should almost never win.
 - When a bot misses its range, `sim` prints a command that replays one round step by step. Read that round before changing a number.
 - Return a short text from `ending(state)` in `sim/game.luau`, such as where or why the round was lost. `sim` counts them for each bot, which shows where a game is too hard.
-- To find a good value for one number, compare several at once: `roanything sim --try SPEED=14,15,16`. It changes no file. The number has to be written once, as `SPEED = 15`, in `src/shared` or `sim`.
+- To find a good value for one number, compare several at once: `roanything sim --try SPEED=14,15,16`. It changes no file. `!` marks a bot that misses its range, `?` one that is too close to tell. The number has to be written once, as `SPEED = 15`, in `src/shared` or `sim`.
 - `new(seed, bot)` also gets the bot, so that a bot can stand for a team of another size.
 - If better play does not win more often, fix the rules, not the ranges and not the bots. After two number changes without progress, change a rule.
 - Bots always play the same rounds, so numbers can fit those rounds by accident. Finish with `roanything sim --fresh`.
 - A run that gets riskier the longer it lasts needs a reason to go on at every moment, such as the next find in sight, and must show what turning back costs.
-- "unclear" means too few games to tell. Use `--games 2000`.
+- A bot is "ok" when its whole likely range is inside the wanted one. It then stops early, often after 150 games. The `games` in `sim/game.luau` and `--games` are the most it plays.
+- "unclear" is not a pass: the win rate is too close to the edge of its range to tell. Use `--games 2000`. If that is still unclear, change a number to move the win rate away from the edge, or widen the range. Do not repeat `--fresh` until it passes by luck.
 
 ## Playtest scripts
 

@@ -5,11 +5,11 @@
 <g class="l" style="animation-delay:0.18s"><text x="26" y="74" xml:space="preserve"><tspan fill="#ffd65c">$ </tspan><tspan fill="#fff" font-weight="700">roanything check</tspan></text></g>
 <g class="l" style="animation-delay:0.51s"><text x="26" y="99" xml:space="preserve"><tspan fill="#6fd08c">ok   </tspan><tspan fill="#d5e0dc">format   lint   types   safety   tests   build</tspan></text></g>
 <g class="l" style="animation-delay:0.85s"><text x="26" y="149" xml:space="preserve"><tspan fill="#ffd65c">$ </tspan><tspan fill="#fff" font-weight="700">roanything sim</tspan></text></g>
-<g class="l" style="animation-delay:1.18s"><text x="26" y="174" xml:space="preserve"><tspan fill="#7f9690">bot                    wins   likely      wanted</tspan></text></g>
-<g class="l" style="animation-delay:1.31s"><text x="26" y="199" xml:space="preserve"><tspan fill="#d5e0dc">does nothing             0%   0%-1%       0%-0%      </tspan><tspan fill="#6fd08c">ok</tspan></text></g>
-<g class="l" style="animation-delay:1.45s"><text x="26" y="224" xml:space="preserve"><tspan fill="#d5e0dc">taps anywhere            0%   0%-1%       0%-2%      </tspan><tspan fill="#6fd08c">ok</tspan></text></g>
-<g class="l" style="animation-delay:1.58s"><text x="26" y="249" xml:space="preserve"><tspan fill="#d5e0dc">beginner                37%   33%-41%     20%-60%    </tspan><tspan fill="#6fd08c">ok</tspan></text></g>
-<g class="l" style="animation-delay:1.71s"><text x="26" y="274" xml:space="preserve"><tspan fill="#d5e0dc">practiced               90%   87%-92%     70%-98%    </tspan><tspan fill="#6fd08c">ok</tspan></text></g>
+<g class="l" style="animation-delay:1.18s"><text x="26" y="174" xml:space="preserve"><tspan fill="#7f9690">bot                    games   wins   likely      wanted</tspan></text></g>
+<g class="l" style="animation-delay:1.31s"><text x="26" y="199" xml:space="preserve"><tspan fill="#d5e0dc">does nothing             500     0%   0%-1%       0%-0%      </tspan><tspan fill="#6fd08c">ok</tspan></text></g>
+<g class="l" style="animation-delay:1.45s"><text x="26" y="224" xml:space="preserve"><tspan fill="#d5e0dc">taps anywhere            500     0%   0%-1%       0%-2%      </tspan><tspan fill="#6fd08c">ok</tspan></text></g>
+<g class="l" style="animation-delay:1.58s"><text x="26" y="249" xml:space="preserve"><tspan fill="#d5e0dc">beginner                 150    41%   32%-50%     20%-60%    </tspan><tspan fill="#6fd08c">ok</tspan></text></g>
+<g class="l" style="animation-delay:1.71s"><text x="26" y="274" xml:space="preserve"><tspan fill="#d5e0dc">practiced                150    91%   84%-96%     70%-98%    </tspan><tspan fill="#6fd08c">ok</tspan></text></g>
 <g class="l" style="animation-delay:2.05s"><text x="26" y="324" xml:space="preserve"><tspan fill="#ffd65c">$ </tspan><tspan fill="#fff" font-weight="700">roanything play</tspan></text></g>
 <g class="l" style="animation-delay:2.38s"><text x="26" y="349" xml:space="preserve"><tspan fill="#7f9690">Opening Studio</tspan></text></g>
 <g class="l" style="animation-delay:2.51s"><text x="26" y="374" xml:space="preserve"><tspan fill="#d5e0dc">click Game.Play</tspan></text></g>

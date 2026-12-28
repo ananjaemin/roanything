@@ -88,7 +88,7 @@ Agents often say "done" when a game does not even start. Here each step has to p
 | Command | Question it answers | How |
 |---|---|---|
 | **`check`** | Is the code sound? | Format, lint, types, safety rules, rule tests and build. `--fix` formats the code |
-| **`sim`** | Is it too easy or too hard? | Bots play hundreds of rounds in seconds, without Studio. Fails when a bot wins more or less often than you wanted |
+| **`sim`** | Is it too easy or too hard? | Bots play hundreds of rounds in seconds, without Studio. Fails when a bot wins more or less often than you wanted, or when it is too close to tell |
 | **`play`** | Does it work for players? | Clicks and taps through the game like a player, in its own Roblox Studio window. Fails on any error in the game's log |
 | **`report`** | Can I see the proof? | Results and screenshots on one HTML page |
 
