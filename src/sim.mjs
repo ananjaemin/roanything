@@ -7,7 +7,8 @@ export const percent = (value, digits = 0) => `${Number((value * 100).toFixed(di
 
 // A bot stops after this many games when its verdict is clear. The last look is at all games that were asked for.
 export const LOOKS = [150, 500];
-// Chance that luck alone moves one end of the likely range past the true win rate. Three looks make it 5%.
+// Chance that luck alone moves one end of the likely range past the true win rate: at most 5% over three looks. This
+// counts every round as independent, which the seeds of a round have to provide.
 const LUCK = 0.05 / 3;
 
 // Chance of at most this many wins when this is the true win rate
