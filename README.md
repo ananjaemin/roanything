@@ -1,16 +1,17 @@
 <div align="center">
 
-<img src="docs/banner.webp" width="100%" alt="RoAnything: say it, build it, prove it">
+<img src="https://raw.githubusercontent.com/ananjaemin/roanything/main/docs/banner.webp" width="100%" alt="RoAnything: say it, build it, prove it">
 
-<p><b>English</b> · <a href="README.ko.md">한국어</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a></p>
+<p><b>English</b> · <a href="https://github.com/ananjaemin/roanything/blob/main/README.ko.md">한국어</a> · <a href="https://github.com/ananjaemin/roanything/blob/main/README.zh-CN.md">简体中文</a> · <a href="https://github.com/ananjaemin/roanything/blob/main/README.ja.md">日本語</a></p>
 
 <p>Free, open-source toolkit that lets your coding agent build a Roblox game <b>and prove that it works</b>.</p>
 
 <p>
+<a href="https://www.npmjs.com/package/roanything"><img src="https://img.shields.io/npm/v/roanything" alt="npm"></a>
 <a href="https://github.com/ananjaemin/roanything/actions/workflows/test.yml"><img src="https://github.com/ananjaemin/roanything/actions/workflows/test.yml/badge.svg" alt="test"></a>
 <img src="https://img.shields.io/badge/Node.js-22%2B-339933?logo=nodedotjs&logoColor=white" alt="Node.js 22+">
 <img src="https://img.shields.io/badge/npm_dependencies-0-ffd65c" alt="0 npm dependencies">
-<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
+<a href="https://github.com/ananjaemin/roanything/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
 </p>
 
 <p><a href="#games-made-with-it">Games</a> · <a href="#quick-start">Quick start</a> · <a href="#how-it-works">How it works</a> · <a href="#what-it-checks">What it checks</a> · <a href="#playtests">Playtests</a> · <a href="#limits">Limits</a></p>
@@ -21,9 +22,9 @@
 
 <table>
 <tr>
-<td width="33%"><a href="https://www.roblox.com/games/74398016428108"><img src="docs/game-hall.jpg" width="100%" alt="End of the Hall"></a></td>
-<td width="33%"><a href="https://www.roblox.com/games/125812176022609"><img src="docs/game-hatch.jpg" width="100%" alt="Don't Open the Hatch"></a></td>
-<td width="33%"><a href="https://www.roblox.com/games/122731375758580"><img src="docs/game-photo.jpg" width="100%" alt="Ruin the Photo"></a></td>
+<td width="33%"><a href="https://www.roblox.com/games/74398016428108"><img src="https://raw.githubusercontent.com/ananjaemin/roanything/main/docs/game-hall.jpg" width="100%" alt="End of the Hall"></a></td>
+<td width="33%"><a href="https://www.roblox.com/games/125812176022609"><img src="https://raw.githubusercontent.com/ananjaemin/roanything/main/docs/game-hatch.jpg" width="100%" alt="Don't Open the Hatch"></a></td>
+<td width="33%"><a href="https://www.roblox.com/games/122731375758580"><img src="https://raw.githubusercontent.com/ananjaemin/roanything/main/docs/game-photo.jpg" width="100%" alt="Ruin the Photo"></a></td>
 </tr>
 <tr>
 <td align="center" valign="top"><b><a href="https://www.roblox.com/games/74398016428108">End of the Hall</a></b><br>Run down four floors with a small white dog behind you. It is not small.</td>
@@ -42,11 +43,11 @@ An agent got this sentence and a new RoAnything project. We added only practical
 
 <table>
 <tr>
-<td colspan="2"><img src="docs/owl-title.jpg" width="100%" alt="Left at the Owl: the title screen with the maze, the tower and the moon"></td>
+<td colspan="2"><img src="https://raw.githubusercontent.com/ananjaemin/roanything/main/docs/owl-title.jpg" width="100%" alt="Left at the Owl: the title screen with the maze, the tower and the moon"></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/owl-walker.jpg" width="100%" alt="The walker's screen"></td>
-<td width="50%"><img src="docs/owl-map.jpg" width="100%" alt="The map holder's screen"></td>
+<td width="50%"><img src="https://raw.githubusercontent.com/ananjaemin/roanything/main/docs/owl-walker.jpg" width="100%" alt="The walker's screen"></td>
+<td width="50%"><img src="https://raw.githubusercontent.com/ananjaemin/roanything/main/docs/owl-map.jpg" width="100%" alt="The map holder's screen"></td>
 </tr>
 <tr>
 <td align="center" valign="top">One player carries a lantern through the maze and lights three beacons</td>
@@ -59,11 +60,7 @@ An agent got this sentence and a new RoAnything project. We added only practical
 You need [Node.js](https://nodejs.org) 22 or newer, and [Roblox Studio](https://create.roblox.com) for playtests.
 
 ```sh
-git clone https://github.com/ananjaemin/roanything.git
-cd roanything
-npm link
-cd ..
-
+npm install -g roanything
 roanything setup
 roanything init my-game
 ```
@@ -122,9 +119,9 @@ Agents often say "done" when a game does not even start. Here each step has to p
 | **`play`** | Does it work for players? | Clicks and taps through the game like a player, in its own Roblox Studio window. Fails on any error in the game's log |
 | **`report`** | Can I see the proof? | Results and screenshots on one HTML page |
 
-<p align="center"><img src="docs/demo.svg" width="760" alt="roanything check, sim, play, report"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/ananjaemin/roanything/main/docs/demo.svg" width="760" alt="roanything check, sim, play, report"></p>
 
-The toolkit is tested too. We plant 37 bugs in the example game, such as a purchase that is paid out twice, a button under the chat window or a crash when someone leaves. On every push to `main`, `check` and `sim` have to catch their 23. The 14 for `play` need Roblox Studio and are run by hand: in the last run, on December 28, 2026, it caught all 14. [See the bugs](test/planted-bugs.mjs)
+The toolkit is tested too. We plant 37 bugs in the example game, such as a purchase that is paid out twice, a button under the chat window or a crash when someone leaves. On every push to `main`, `check` and `sim` have to catch their 23. The 14 for `play` need Roblox Studio and are run by hand: in the last run, on December 28, 2026, it caught all 14. [See the bugs](https://github.com/ananjaemin/roanything/blob/main/test/planted-bugs.mjs)
 
 ## More commands
 
@@ -142,9 +139,9 @@ This is how the anglerfish in *Don't Open the Hatch* was made with `model`:
 
 <table>
 <tr>
-<td width="33%"><img src="docs/model-picture.jpg" width="100%" alt="The picture"></td>
-<td width="33%"><img src="docs/model-studio.jpg" width="100%" alt="The 3D model"></td>
-<td width="33%"><img src="docs/model-game.jpg" width="100%" alt="In the game"></td>
+<td width="33%"><img src="https://raw.githubusercontent.com/ananjaemin/roanything/main/docs/model-picture.jpg" width="100%" alt="The picture"></td>
+<td width="33%"><img src="https://raw.githubusercontent.com/ananjaemin/roanything/main/docs/model-studio.jpg" width="100%" alt="The 3D model"></td>
+<td width="33%"><img src="https://raw.githubusercontent.com/ananjaemin/roanything/main/docs/model-game.jpg" width="100%" alt="In the game"></td>
 </tr>
 <tr>
 <td align="center">The picture</td>
@@ -180,7 +177,7 @@ export default async function ({ player, waitFor, expect }) {
 - **Layout:** `checkLayout()` finds buttons that are too small, overlapping, off the screen or under the chat window
 - **Cheaters:** `attackRemotes()` sends broken values and bursts to the server
 
-All functions are in [SKILL.md](skills/roanything/SKILL.md). These scripts run on your computer with your permissions, so only run ones you trust.
+All functions are in [SKILL.md](https://github.com/ananjaemin/roanything/blob/main/skills/roanything/SKILL.md). These scripts run on your computer with your permissions, so only run ones you trust.
 
 ## Limits
 
@@ -223,6 +220,6 @@ There are no npm dependencies. `setup` downloads [Rojo](https://github.com/rojo-
 
 ## License
 
-[MIT](LICENSE). Games you make with it are yours, including the example code you build on.
+[MIT](https://github.com/ananjaemin/roanything/blob/main/LICENSE). Games you make with it are yours, including the example code you build on.
 
 Inspired by [Game-Anything](https://github.com/HKUDS/Game-Anything). No code from it is used. This is an independent project, not affiliated with or endorsed by Roblox Corporation.

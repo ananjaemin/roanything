@@ -7,6 +7,7 @@
 <p>코딩 에이전트가 로블록스 게임을 만들고, <b>제대로 돌아가는지 직접 확인까지</b> 하게 해 주는 무료 오픈소스 도구입니다.</p>
 
 <p>
+<a href="https://www.npmjs.com/package/roanything"><img src="https://img.shields.io/npm/v/roanything" alt="npm"></a>
 <a href="https://github.com/ananjaemin/roanything/actions/workflows/test.yml"><img src="https://github.com/ananjaemin/roanything/actions/workflows/test.yml/badge.svg" alt="test"></a>
 <img src="https://img.shields.io/badge/Node.js-22%2B-339933?logo=nodedotjs&logoColor=white" alt="Node.js 22+">
 <img src="https://img.shields.io/badge/npm_dependencies-0-ffd65c" alt="0 npm dependencies">
@@ -59,11 +60,7 @@
 [Node.js](https://nodejs.org) 22 이상이 필요합니다. 플레이 시험까지 하려면 [Roblox Studio](https://create.roblox.com)도 설치하세요.
 
 ```sh
-git clone https://github.com/ananjaemin/roanything.git
-cd roanything
-npm link
-cd ..
-
+npm install -g roanything
 roanything setup
 roanything init my-game
 ```

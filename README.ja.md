@@ -7,6 +7,7 @@
 <p>コーディングエージェントが Roblox ゲームを作り、<b>ちゃんと動くことまで自分で確かめる</b>ための、無料のオープンソースツールです。</p>
 
 <p>
+<a href="https://www.npmjs.com/package/roanything"><img src="https://img.shields.io/npm/v/roanything" alt="npm"></a>
 <a href="https://github.com/ananjaemin/roanything/actions/workflows/test.yml"><img src="https://github.com/ananjaemin/roanything/actions/workflows/test.yml/badge.svg" alt="test"></a>
 <img src="https://img.shields.io/badge/Node.js-22%2B-339933?logo=nodedotjs&logoColor=white" alt="Node.js 22+">
 <img src="https://img.shields.io/badge/npm_dependencies-0-ffd65c" alt="0 npm dependencies">
@@ -59,11 +60,7 @@
 [Node.js](https://nodejs.org) 22 以降が必要です。プレイテストには [Roblox Studio](https://create.roblox.com) も必要です。
 
 ```sh
-git clone https://github.com/ananjaemin/roanything.git
-cd roanything
-npm link
-cd ..
-
+npm install -g roanything
 roanything setup
 roanything init my-game
 ```
