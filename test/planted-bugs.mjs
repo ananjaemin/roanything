@@ -54,14 +54,14 @@ const BUGS = {
 		["client crash at start", C, 'gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")', 'error("client boom")', "client boom", "one-player"],
 		["a table crashes the server", S, "	Rules.tap(seat.state, cell)", '	if type(cell) == "table" then\n		error("table boom")\n	end\n	Rules.tap(seat.state, cell)', "table boom", "one-player"],
 		["bad input crashes the server", S, "	Rules.tap(seat.state, cell)", "	Rules.tap(seat.state, (cell :: any) + 0)", "attempt to perform arithmetic", "one-player"],
-		["chat covers the board", C, "Enum.CoreGuiType.Chat, false", "Enum.CoreGuiType.Chat, true", "chat window", "one-player"],
+		["chat covers the board", C, "field.Position = UDim2.fromScale(0.5, 0.98)", "StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Chat, true)\nfield.AnchorPoint = Vector2.new(0, 1)\nfield.Position = UDim2.fromScale(0.02, 0.98)", "chat window", "one-player"],
 		["button too small on phones", C, "play.Size = UDim2.fromOffset(220, 72)", "play.Size = UDim2.fromOffset(120, 24)", "too small", "phone"],
 		["button off the screen", C, "play.Position = UDim2.fromScale(0.5, 0.55)", "play.Position = UDim2.fromScale(0.5, 1)", "off the screen", "phone"],
 		["text over a button", C, "status.Position = UDim2.fromScale(0.5, 0.01)", "status.Position = UDim2.fromScale(0.5, 0.51)", "overlaps the button", "phone"],
 		["one button on top of another", C, "play.Parent = gui", "play.Parent = gui\nlocal copy = play:Clone()\ncopy.Parent = gui", "Play and Play overlap", "phone"],
 		["locked to landscape", "default.project.json", '"ScreenOrientation": "Sensor"', '"ScreenOrientation": "LandscapeSensor"', "instead of turning", "phone-portrait"],
 		["breaks when someone leaves", S, "	seats[player] = nil", '	error("leave boom")', "leave boom", "two-players"],
-		["one player's score goes to everyone", S, "			stateEvent:FireClient(player, {", "			stateEvent:FireAllClients({", "Expected: player 2", "two-players"],
+		["one player's score goes to everyone", S, "			stateEvent:FireClient(player, {", "			stateEvent:FireAllClients({", "Play: it is not visible", "two-players"],
 	],
 };
 

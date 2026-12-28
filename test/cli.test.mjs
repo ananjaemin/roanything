@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
+import { fileURLToPath } from "node:url";
 import { main } from "../src/cli.mjs";
 import { fingerprint, parse } from "../src/project.mjs";
 import { render, stateOf } from "../src/report.mjs";
@@ -474,6 +475,12 @@ test("research cleans names and checks its options", async (t) => {
 	}
 });
 
-test("unknown commands fail", async () => {
+test("unknown commands fail and --version prints package version", async () => {
 	assert.equal(await main(["toString"]), 2);
+	const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+	for (const flag of ["--version", "-v"]) {
+		const done = spawnSync(process.execPath, [fileURLToPath(new URL("../bin/roanything.mjs", import.meta.url)), flag], { encoding: "utf8" });
+		assert.equal(done.status, 0);
+		assert.equal(done.stdout.trim(), `roanything ${version}`);
+	}
 });

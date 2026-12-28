@@ -124,7 +124,7 @@ my-game/
 
 <p align="center"><img src="docs/demo.svg" width="760" alt="roanything check, sim, play, report"></p>
 
-工具本身也要接受测试：我们在示例游戏里故意埋入 37 个 bug，例如重复发放的购买、被聊天窗口挡住的按钮、有人离开时服务器崩溃。每次推送到 `main`，`check` 和 `sim` 都必须抓出属于它们的 23 个。`play` 的 14 个需要 Roblox Studio，由人工运行；最近一次是 2026 年 12 月 23 日，14 个全部被发现。[查看这些 bug](test/planted-bugs.mjs)
+工具本身也要接受测试：我们在示例游戏里故意埋入 37 个 bug，例如重复发放的购买、被聊天窗口挡住的按钮、有人离开时服务器崩溃。每次推送到 `main`，`check` 和 `sim` 都必须抓出属于它们的 23 个。`play` 的 14 个需要 Roblox Studio，由人工运行；最近一次是 2026 年 12 月 28 日，14 个全部被发现。[查看这些 bug](test/planted-bugs.mjs)
 
 ## 其他命令
 

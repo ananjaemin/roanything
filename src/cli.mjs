@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { init } from "./init.mjs";
 import { setup } from "./tools.mjs";
 import { check } from "./check.mjs";
@@ -6,6 +7,8 @@ import { play } from "./play.mjs";
 import { report } from "./report.mjs";
 import { research } from "./research.mjs";
 import { model } from "./model.mjs";
+
+const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 
 const HELP = `roanything <command>
 
@@ -33,6 +36,10 @@ export async function main(args) {
 	const [name, ...rest] = args;
 	if (!name || name === "help" || name === "--help" || name === "-h") {
 		console.log(HELP);
+		return 0;
+	}
+	if (name === "--version" || name === "-v") {
+		console.log(`roanything ${version}`);
 		return 0;
 	}
 	const command = Object.hasOwn(commands, name) ? commands[name] : null;

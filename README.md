@@ -124,7 +124,7 @@ Agents often say "done" when a game does not even start. Here each step has to p
 
 <p align="center"><img src="docs/demo.svg" width="760" alt="roanything check, sim, play, report"></p>
 
-The toolkit is tested too. We plant 37 bugs in the example game, such as a purchase that is paid out twice, a button under the chat window or a crash when someone leaves. On every push to `main`, `check` and `sim` have to catch their 23. The 14 for `play` need Roblox Studio and are run by hand: in the last run, on December 23, 2026, it caught all 14. [See the bugs](test/planted-bugs.mjs)
+The toolkit is tested too. We plant 37 bugs in the example game, such as a purchase that is paid out twice, a button under the chat window or a crash when someone leaves. On every push to `main`, `check` and `sim` have to catch their 23. The 14 for `play` need Roblox Studio and are run by hand: in the last run, on December 28, 2026, it caught all 14. [See the bugs](test/planted-bugs.mjs)
 
 ## More commands
 

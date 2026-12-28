@@ -124,7 +124,7 @@ my-game/
 
 <p align="center"><img src="docs/demo.svg" width="760" alt="roanything check, sim, play, report"></p>
 
-도구 자체도 시험합니다. 예제 게임에 버그 37개를 일부러 심는데, 두 번 지급되는 결제, 채팅창에 가린 버튼, 누가 나가면 멈추는 서버 같은 것들입니다. `check`와 `sim`은 `main`에 푸시할 때마다 자기 몫 23개를 모두 잡아야 합니다. `play` 몫 14개는 Roblox Studio가 필요해 직접 돌리며, 마지막으로 돌린 2026년 12월 23일에 모두 잡았습니다. [버그 목록](test/planted-bugs.mjs)
+도구 자체도 시험합니다. 예제 게임에 버그 37개를 일부러 심는데, 두 번 지급되는 결제, 채팅창에 가린 버튼, 누가 나가면 멈추는 서버 같은 것들입니다. `check`와 `sim`은 `main`에 푸시할 때마다 자기 몫 23개를 모두 잡아야 합니다. `play` 몫 14개는 Roblox Studio가 필요해 직접 돌리며, 마지막으로 돌린 2026년 12월 28일에 모두 잡았습니다. [버그 목록](test/planted-bugs.mjs)
 
 ## 다른 명령
 
