@@ -58,7 +58,7 @@ test("sim verdicts", () => {
 	assert.equal(judge({ ...bot, wins: 100 }), "too hard");
 	assert.equal(judge({ ...bot, wins: 400 }), "too easy");
 	for (const wins of [180, 205, 295, 305]) assert.equal(judge({ ...bot, wins }), "unclear", `${wins} wins`);
-	assert.equal(judge({ ...bot, stalled: 2 }), "never ends");
+	assert.equal(judge({ ...bot, stalled: 1 }), "never ends");
 
 	// 0% and 100% cannot be proven, so one round that goes the other way fails and none in all rounds passes
 	const never = { ...bot, wins: 0, low: 0, high: 0 };

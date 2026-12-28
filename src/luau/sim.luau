@@ -146,7 +146,7 @@ for _, bot in bots do
 		-- Stop when that is wholly inside or outside the wanted range: more games would not change the verdict
 		local look = looks[tostring(seed - firstSeed + 1)]
 		if look then
-			local least, most = look[wins + 1][1], look[wins + 1][2]
+			local least, most = tonumber(look[wins + 1][1]), tonumber(look[wins + 1][2])
 			if (least >= bot.win[1] and most <= bot.win[2]) or most < bot.win[1] or least > bot.win[2] then
 				played = seed - firstSeed + 1
 				break

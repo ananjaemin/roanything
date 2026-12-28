@@ -85,6 +85,7 @@ try {
 	for (const kind of kinds) {
 		const clean = cli(game, kind);
 		if (clean.status !== 0) throw new Error(`${kind} fails without any bug:\n${clean.output}`);
+		if (kind === "sim" && !/^beginner +150 /m.test(clean.output)) throw new Error(`sim did not stop a clear bot early:\n${clean.output}`);
 		console.log(`passes  ${kind}: no bug`);
 		for (const [name, file, from, to, words, scenario] of BUGS[kind]) {
 			const path = join(game, file);

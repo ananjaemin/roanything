@@ -26,7 +26,7 @@ end
 3. `deps.load` must wait while the player's save is still loading, and return nil only when the player left. Roblox sends unfinished receipts the moment a player joins and does not try again by itself, so giving up early means they paid for nothing.
 4. `deps.save` must return true only after the data is really stored. Returning true early loses the purchase when the server crashes.
 5. Never shorten the `receipts` list, also not after a refund. Roblox keeps an unfinished purchase without a time limit and does not refund it by itself, so its receipt can come again after hundreds of others. A thousand purchases take about 40 KB of the 4 MB that one save can hold.
-6. After `MOST` purchases (50,000) by one player, new ones are paid but not granted, with a warning in the log. Before you raise it, check the size of the whole save with `HttpService:JSONEncode`. The player gets them after joining again.
+6. After `MOST` purchases (50,000) by one player, new ones are paid but not granted, with a warning in the log. Before you raise it, check the size of the whole save with `HttpService:JSONEncode`. Once it is raised, the player gets them by joining again.
 
 When a player gets a refund from Roblox, the game keeps what it granted. Only the [Transaction Refunded webhook](https://create.roblox.com/docs/cloud/webhooks/webhook-notifications#refunds) tells you, and it needs a server of your own.
 

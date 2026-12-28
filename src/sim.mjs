@@ -84,7 +84,8 @@ export function swap(source, name, value) {
 
 // Lets every bot play until its verdict is clear or it has used all games
 function playGames(tools, root, games = "default", firstSeed = 1, print = () => {}) {
-	const looks = LOOKS.map((look) => [look, Array.from({ length: look + 1 }, (_, wins) => interval(wins, look))]);
+	// As text: Lune reads some JSON numbers slightly off, and then it could stop a bot that is still unclear here
+	const looks = LOOKS.map((look) => [look, Array.from({ length: look + 1 }, (_, wins) => interval(wins, look).map(String))]);
 	writeFileSync(join(root, OUT, "sim-looks.json"), JSON.stringify(Object.fromEntries(looks)));
 	const output = join(root, OUT, "sim-output.json");
 	rmSync(output, { force: true });
@@ -137,7 +138,7 @@ export async function sim(args) {
 		return shown.ok;
 	}
 
-	const firstSeed = options.fresh ? 1_000_000 + Math.floor(Math.random() * 1_000_000_000) : 1;
+	const firstSeed = options.fresh ? 1_000_000 + Math.floor(Math.random() * 900_000_000) : 1;
 	if (options.try) return compare(tools, root, options.try, options.games, firstSeed);
 
 	const tested = fingerprint(root, "sim");
