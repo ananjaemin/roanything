@@ -38,7 +38,7 @@ All three are on Roblox, and these are real screens from them. They took more th
 
 > **Make a 2-player game where one player holds the map and the other walks the maze.**
 
-An agent got this sentence and a new RoAnything project. We added only practical notes: how to run the commands on our computers, to upload nothing, and to have the texts in English and Korean. About two and a half hours later it had finished *Left at the Owl*, with 10 bots and 8 Roblox Studio playtests, all passing. These are its own screenshots, and nobody has changed the game since. Two people have not played it together yet.
+An agent got this sentence and a new RoAnything project. We added only practical notes: how to run the commands on our computers, to upload nothing, and to have the texts in English and Korean. About two and a half hours later it had finished *Left at the Owl*, with 10 bots and 8 Roblox Studio playtests, all passing. These are its own screenshots, from before anybody asked for a change. Saving and a shop came later. Two people have not played it together yet.
 
 <table>
 <tr>
