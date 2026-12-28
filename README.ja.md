@@ -38,16 +38,19 @@
 
 > **1人が地図を持ち、もう1人が迷路を歩く2人用ゲームを作って。**
 
-エージェントに渡したのは、この一文と新しい RoAnything プロジェクトだけです。エージェントがルールを書き、ボットで難易度を調整し、Roblox Studio で2人プレイとスマホ画面までテストしました。下はそのときのスクリーンショットです。
+エージェントに渡したのは、この一文と新しい RoAnything プロジェクトです。ほかに伝えたのは、こちらのパソコンでのコマンドの実行方法、何もアップロードしないこと、文字を英語と韓国語で入れることだけです。約2時間半後に *Left at the Owl* が完成し、ボット10体と Roblox Studio でのプレイテスト8本にすべて合格しました。下はテスト中に撮られた画面で、その後は誰も手を加えていません。人間2人で遊んだことはまだありません。
 
 <table>
 <tr>
-<td width="50%"><img src="docs/maze-map.jpg" width="100%" alt="地図を持つプレイヤーの画面"></td>
-<td width="50%"><img src="docs/maze-walk.jpg" width="100%" alt="迷路を歩くプレイヤーの画面"></td>
+<td colspan="2"><img src="docs/owl-title.jpg" width="100%" alt="Left at the Owl：迷路と塔と月が見えるタイトル画面"></td>
 </tr>
 <tr>
-<td align="center">プレイヤー1は地図と落とし穴を見ながら道を照らします</td>
-<td align="center">プレイヤー2は暗い迷路を歩きます</td>
+<td width="50%"><img src="docs/owl-walker.jpg" width="100%" alt="迷路を歩くプレイヤーの画面"></td>
+<td width="50%"><img src="docs/owl-map.jpg" width="100%" alt="地図を持つプレイヤーの画面"></td>
+</tr>
+<tr>
+<td align="center" valign="top">1人はランタンを持って迷路を歩き、3つのかがり火をともします</td>
+<td align="center" valign="top">もう1人は地図と井戸を見ながら、街灯をつけて道を教えます</td>
 </tr>
 </table>
 

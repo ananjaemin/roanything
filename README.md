@@ -38,16 +38,19 @@ All three are on Roblox, and these are real screens from them. They took more th
 
 > **Make a 2-player game where one player holds the map and the other walks the maze.**
 
-An agent got this sentence and a new RoAnything project. It wrote the rules, balanced the maze with bots, and tested it in Roblox Studio with two players and on a phone screen. These are screenshots from its own playtest.
+An agent got this sentence and a new RoAnything project. We added only practical notes: how to run the commands on our computers, to upload nothing, and to have the texts in English and Korean. About two and a half hours later it had finished *Left at the Owl*, with 10 bots and 8 Roblox Studio playtests, all passing. These are its own screenshots, and nobody has changed the game since. Two people have not played it together yet.
 
 <table>
 <tr>
-<td width="50%"><img src="docs/maze-map.jpg" width="100%" alt="The map holder's screen"></td>
-<td width="50%"><img src="docs/maze-walk.jpg" width="100%" alt="The walker's screen"></td>
+<td colspan="2"><img src="docs/owl-title.jpg" width="100%" alt="Left at the Owl: the title screen with the maze, the tower and the moon"></td>
 </tr>
 <tr>
-<td align="center">Player 1 sees the map and the pits, and lights the way</td>
-<td align="center">Player 2 walks the dark maze</td>
+<td width="50%"><img src="docs/owl-walker.jpg" width="100%" alt="The walker's screen"></td>
+<td width="50%"><img src="docs/owl-map.jpg" width="100%" alt="The map holder's screen"></td>
+</tr>
+<tr>
+<td align="center" valign="top">One player carries a lantern through the maze and lights three beacons</td>
+<td align="center" valign="top">The other sees the map and the wells, and lights lamps to show the way</td>
 </tr>
 </table>
 

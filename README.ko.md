@@ -38,16 +38,19 @@
 
 > **한 명은 지도를 들고 한 명은 미로를 걷는 2인 게임 만들어줘.**
 
-에이전트에게 이 한 문장과 새 RoAnything 프로젝트만 줬습니다. 에이전트가 규칙을 짜고, 봇으로 난이도를 맞추고, Roblox Studio에서 2인 플레이와 휴대폰 화면까지 시험했습니다. 아래는 그때 찍힌 화면입니다.
+에이전트에게 이 한 문장과 새 RoAnything 프로젝트를 줬습니다. 덧붙인 것은 우리 컴퓨터에서 명령을 실행하는 방법, 아무것도 올리지 말 것, 글자는 영어와 한국어로 넣을 것뿐입니다. 약 두 시간 반 뒤 ‘부엉이에서 왼쪽’이 완성됐고, 봇 10개와 Roblox Studio 플레이 시험 8개를 모두 통과했습니다. 아래는 시험 중에 찍힌 화면이고, 그 뒤로 아무도 손대지 않았습니다. 사람 둘이 함께 해 본 적은 아직 없습니다.
 
 <table>
 <tr>
-<td width="50%"><img src="docs/maze-map.jpg" width="100%" alt="지도 담당 화면"></td>
-<td width="50%"><img src="docs/maze-walk.jpg" width="100%" alt="미로 담당 화면"></td>
+<td colspan="2"><img src="docs/owl-title.jpg" width="100%" alt="부엉이에서 왼쪽: 미로와 탑, 달이 보이는 시작 화면"></td>
 </tr>
 <tr>
-<td align="center">1번 플레이어는 지도와 함정을 보고 길에 불을 켭니다</td>
-<td align="center">2번 플레이어는 어두운 미로를 걷습니다</td>
+<td width="50%"><img src="docs/owl-walker.jpg" width="100%" alt="미로 담당 화면"></td>
+<td width="50%"><img src="docs/owl-map.jpg" width="100%" alt="지도 담당 화면"></td>
+</tr>
+<tr>
+<td align="center" valign="top">한 명은 등불을 들고 미로를 걸으며 화로 세 개에 불을 붙입니다</td>
+<td align="center" valign="top">한 명은 지도와 우물을 보고 등을 켜서 길을 알려 줍니다</td>
 </tr>
 </table>
 

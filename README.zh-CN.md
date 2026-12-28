@@ -38,16 +38,19 @@
 
 > **做一个双人游戏：一个人拿地图，另一个人走迷宫。**
 
-我们只给了智能体这一句话和一个新建的 RoAnything 项目。它写好规则，用机器人调好难度，并在 Roblox Studio 里用两名玩家和手机屏幕完成了测试。下面是它试玩时的截图。
+我们给了智能体这一句话和一个新建的 RoAnything 项目，另外只补充了几点操作说明：如何在我们的电脑上运行命令、不要上传任何内容、文字要有英语和韩语。大约两个半小时后，它完成了 *Left at the Owl*，10 个机器人和 8 项 Roblox Studio 试玩测试全部通过。下面是测试时截取的画面，之后没有人改动过这款游戏。目前还没有两个真人一起玩过。
 
 <table>
 <tr>
-<td width="50%"><img src="docs/maze-map.jpg" width="100%" alt="持图玩家的画面"></td>
-<td width="50%"><img src="docs/maze-walk.jpg" width="100%" alt="走迷宫玩家的画面"></td>
+<td colspan="2"><img src="docs/owl-title.jpg" width="100%" alt="Left at the Owl：能看到迷宫、高塔和月亮的标题画面"></td>
 </tr>
 <tr>
-<td align="center">玩家 1 能看到地图和陷阱，负责点亮道路</td>
-<td align="center">玩家 2 在黑暗的迷宫中行走</td>
+<td width="50%"><img src="docs/owl-walker.jpg" width="100%" alt="走迷宫玩家的画面"></td>
+<td width="50%"><img src="docs/owl-map.jpg" width="100%" alt="持图玩家的画面"></td>
+</tr>
+<tr>
+<td align="center" valign="top">一名玩家提着灯笼穿过迷宫，点燃三座火盆</td>
+<td align="center" valign="top">另一名玩家看着地图和水井，点亮路灯来指路</td>
 </tr>
 </table>
 
