@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/banner.svg" width="100%" alt="RoAnything">
+<img src="docs/banner.webp" width="100%" alt="RoAnything: say it, build it, prove it">
 
 <p><b>English</b> · <a href="README.ko.md">한국어</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a></p>
 
@@ -13,9 +13,26 @@
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
 </p>
 
-<p><a href="#quick-start">Quick start</a> · <a href="#how-it-works">How it works</a> · <a href="#what-it-checks">What it checks</a> · <a href="#playtests">Playtests</a> · <a href="#limits">Limits</a></p>
+<p><a href="#games-made-with-it">Games</a> · <a href="#quick-start">Quick start</a> · <a href="#how-it-works">How it works</a> · <a href="#what-it-checks">What it checks</a> · <a href="#playtests">Playtests</a> · <a href="#limits">Limits</a></p>
 
 </div>
+
+## Games made with it
+
+<table>
+<tr>
+<td width="33%"><a href="https://www.roblox.com/games/74398016428108"><img src="docs/game-hall.jpg" width="100%" alt="End of the Hall"></a></td>
+<td width="33%"><a href="https://www.roblox.com/games/125812176022609"><img src="docs/game-hatch.jpg" width="100%" alt="Don't Open the Hatch"></a></td>
+<td width="33%"><a href="https://www.roblox.com/games/122731375758580"><img src="docs/game-photo.jpg" width="100%" alt="Ruin the Photo"></a></td>
+</tr>
+<tr>
+<td align="center" valign="top"><b><a href="https://www.roblox.com/games/74398016428108">End of the Hall</a></b><br>Run down four floors with a small white dog behind you. It is not small.</td>
+<td align="center" valign="top"><b><a href="https://www.roblox.com/games/125812176022609">Don't Open the Hatch</a></b><br>Hunt for treasure from a diving bell. Something outside is knocking.</td>
+<td align="center" valign="top"><b><a href="https://www.roblox.com/games/122731375758580">Ruin the Photo</a></b><br>Put a fish on the king's head before the photographer looks up.</td>
+</tr>
+</table>
+
+All three are on Roblox, and these are real screens from them. They took more than one sentence: each grew over a few days of playing it and asking for changes.
 
 ## Made from one sentence
 
@@ -66,9 +83,17 @@ flowchart TB
     end
     cli -->|all passed| done(["You play it"])
     cli -->|something failed| fix["The agent fixes it<br>and runs it again"]
+    classDef human fill:#ffd65c,stroke:#e0b537,color:#10211d
+    classDef work fill:#14332c,stroke:#3f8f7c,color:#ffffff
+    class you,done human
+    class agent,game,check,sim,play,report,fix work
+    style cli fill:transparent,stroke:#3f8f7c,stroke-dasharray:5 5
 ```
 
 The game rules are plain Luau without any Roblox services. That is why tests and bots can run the same code that players get.
+
+<details>
+<summary><b>What is in a project</b></summary>
 
 ```text
 my-game/
@@ -81,6 +106,8 @@ my-game/
 └─ .roanything/   results, screenshots and report.html
 ```
 
+</details>
+
 ## What it checks
 
 Agents often say "done" when a game does not even start. Here each step has to pass, and `report` fails when something did not run, did not pass, or is older than the code.
@@ -92,11 +119,36 @@ Agents often say "done" when a game does not even start. Here each step has to p
 | **`play`** | Does it work for players? | Clicks and taps through the game like a player, in its own Roblox Studio window. Fails on any error in the game's log |
 | **`report`** | Can I see the proof? | Results and screenshots on one HTML page |
 
-`init <folder>` creates a project, and `setup` downloads the tools it needs. `research "<words>"` lists similar Roblox games, `research --about <link>` shows what a game says about itself, `research --charts` shows what is popular and rising, and `research --sounds "<words>"` finds free sound effects. `model Head=head.png` makes a 3D model from a picture with Roblox Studio.
-
 <p align="center"><img src="docs/demo.svg" width="760" alt="roanything check, sim, play, report"></p>
 
-To test the toolkit itself, we plant 33 bugs in the example game, such as a double-paid purchase, a button under the chat window or a crash when someone leaves. The last full run caught all 33. [See the bugs](test/planted-bugs.mjs)
+The toolkit is tested too. We plant 37 bugs in the example game, such as a purchase that is paid out twice, a button under the chat window or a crash when someone leaves. On every push to `main`, `check` and `sim` have to catch their 23. The 14 for `play` need Roblox Studio and are run by hand: in the last run, on December 23, 2026, it caught all 14. [See the bugs](test/planted-bugs.mjs)
+
+## More commands
+
+| Command | What it does |
+|---|---|
+| `setup` | Downloads the tools that the checks need and looks for Roblox Studio |
+| `init <folder>` | Creates a project with the example game and instructions for the agent |
+| `research "<words>"` | Lists similar Roblox games |
+| `research --about <link>` | Shows what a game says about itself |
+| `research --charts [word]` | Shows what is popular, and what is new and rising |
+| `research --sounds "<words>"` | Finds free sound effects that any game may use |
+| `model <Name>=<picture>` | Makes a 3D model from a picture with Roblox Studio |
+
+This is how the anglerfish in *Don't Open the Hatch* was made with `model`:
+
+<table>
+<tr>
+<td width="33%"><img src="docs/model-picture.jpg" width="100%" alt="The picture"></td>
+<td width="33%"><img src="docs/model-studio.jpg" width="100%" alt="The 3D model"></td>
+<td width="33%"><img src="docs/model-game.jpg" width="100%" alt="In the game"></td>
+</tr>
+<tr>
+<td align="center">The picture</td>
+<td align="center">The 3D model</td>
+<td align="center">In the game</td>
+</tr>
+</table>
 
 ## Playtests
 
@@ -132,7 +184,7 @@ All functions are in [SKILL.md](skills/roanything/SKILL.md). These scripts run o
 RoAnything cannot tell you about:
 
 - **Fun.** Let people play it.
-- **Real phones and full servers.** Touch is simulated, and three or more players at once are not tested yet.
+- **Real phones and full servers.** Touch is simulated, and playtests have run with up to three players at once.
 - **Security.** It catches common mistakes, not every one.
 - **Purchases.** A script cannot click Roblox's own purchase window.
 
@@ -143,7 +195,8 @@ It does not publish games or spend Robux. Only `model` adds something to your ac
 
 ## Development
 
-How this repository is laid out:
+<details>
+<summary><b>How this repository is laid out</b></summary>
 
 ```text
 roanything/
@@ -154,6 +207,8 @@ roanything/
 ├─ template/      the project that init copies: catch the firefly
 └─ test/          tests for the tool, and the planted bugs
 ```
+
+</details>
 
 ```sh
 npm test                                # the tool itself

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/banner.svg" width="100%" alt="RoAnything">
+<img src="docs/banner.webp" width="100%" alt="RoAnything: say it, build it, prove it">
 
 <p><a href="README.md">English</a> · <a href="README.ko.md">한국어</a> · <b>简体中文</b> · <a href="README.ja.md">日本語</a></p>
 
@@ -13,9 +13,26 @@
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
 </p>
 
-<p><a href="#快速开始">快速开始</a> · <a href="#工作原理">工作原理</a> · <a href="#检查什么">检查什么</a> · <a href="#试玩测试">试玩测试</a> · <a href="#局限">局限</a></p>
+<p><a href="#用它做出的游戏">做出的游戏</a> · <a href="#快速开始">快速开始</a> · <a href="#工作原理">工作原理</a> · <a href="#检查什么">检查什么</a> · <a href="#试玩测试">试玩测试</a> · <a href="#局限">局限</a></p>
 
 </div>
+
+## 用它做出的游戏
+
+<table>
+<tr>
+<td width="33%"><a href="https://www.roblox.com/games/74398016428108"><img src="docs/game-hall.jpg" width="100%" alt="End of the Hall"></a></td>
+<td width="33%"><a href="https://www.roblox.com/games/125812176022609"><img src="docs/game-hatch.jpg" width="100%" alt="Don't Open the Hatch"></a></td>
+<td width="33%"><a href="https://www.roblox.com/games/122731375758580"><img src="docs/game-photo.jpg" width="100%" alt="Ruin the Photo"></a></td>
+</tr>
+<tr>
+<td align="center" valign="top"><b><a href="https://www.roblox.com/games/74398016428108">End of the Hall</a></b><br>一只小白狗在身后追你，快跑下四层楼。它其实并不小。</td>
+<td align="center" valign="top"><b><a href="https://www.roblox.com/games/125812176022609">Don't Open the Hatch</a></b><br>乘潜水钟下海寻宝。外面有东西在敲门。</td>
+<td align="center" valign="top"><b><a href="https://www.roblox.com/games/122731375758580">Ruin the Photo</a></b><br>趁摄影师还没抬头，把鱼放到国王头上。</td>
+</tr>
+</table>
+
+三款游戏都已在 Roblox 上公开，图片均为真实的游戏画面。它们并不是一句话就完成的：每一款都经过几天的试玩和反复修改。
 
 ## 一句话做出的游戏
 
@@ -66,9 +83,17 @@ flowchart TB
     end
     cli -->|全部通过| done(["你来试玩"])
     cli -->|有任何失败| fix["智能体修复后<br>重新运行"]
+    classDef human fill:#ffd65c,stroke:#e0b537,color:#10211d
+    classDef work fill:#14332c,stroke:#3f8f7c,color:#ffffff
+    class you,done human
+    class agent,game,check,sim,play,report,fix work
+    style cli fill:transparent,stroke:#3f8f7c,stroke-dasharray:5 5
 ```
 
 游戏规则用纯 Luau 编写，不依赖任何 Roblox 服务。因此测试和机器人运行的，就是玩家实际玩到的那份代码。
+
+<details>
+<summary><b>项目目录结构</b></summary>
 
 ```text
 my-game/
@@ -81,6 +106,8 @@ my-game/
 └─ .roanything/   结果、截图和 report.html
 ```
 
+</details>
+
 ## 检查什么
 
 智能体常常在游戏都打不开的时候就说“完成了”。在这里，每一步都必须通过；只要有检查没运行、没通过，或者结果比代码旧，`report` 就会失败。
@@ -92,11 +119,36 @@ my-game/
 | **`play`** | 玩家真的能玩吗？ | 在独立的 Roblox Studio 窗口中像玩家一样点击和触摸。游戏日志中出现任何错误都会失败 |
 | **`report`** | 能看到证据吗？ | 把结果和截图汇总到一个 HTML 页面 |
 
-`init <文件夹>` 用来创建项目，`setup` 用来下载所需工具。`research "<关键词>"` 列出类似的 Roblox 游戏，`research --about <链接>` 显示某个游戏的介绍，`research --charts` 显示热门游戏和新近上升的游戏，`research --sounds "<关键词>"` 查找免费音效。`model Head=head.png` 用 Roblox Studio 把图片做成 3D 模型。
-
 <p align="center"><img src="docs/demo.svg" width="760" alt="roanything check, sim, play, report"></p>
 
-工具本身也要接受测试：我们在示例游戏里故意埋入 33 个 bug，例如重复发放的购买、被聊天窗口挡住的按钮、有人离开时服务器崩溃。最近一次完整测试中，33 个全部被发现。 [查看这些 bug](test/planted-bugs.mjs)
+工具本身也要接受测试：我们在示例游戏里故意埋入 37 个 bug，例如重复发放的购买、被聊天窗口挡住的按钮、有人离开时服务器崩溃。每次推送到 `main`，`check` 和 `sim` 都必须抓出属于它们的 23 个。`play` 的 14 个需要 Roblox Studio，由人工运行；最近一次是 2026 年 12 月 23 日，14 个全部被发现。[查看这些 bug](test/planted-bugs.mjs)
+
+## 其他命令
+
+| 命令 | 作用 |
+|---|---|
+| `setup` | 下载检查所需的工具，并查找 Roblox Studio |
+| `init <文件夹>` | 创建项目，内含示例游戏和给智能体的说明 |
+| `research "<关键词>"` | 列出类似的 Roblox 游戏 |
+| `research --about <链接>` | 显示某个游戏的介绍 |
+| `research --charts [词]` | 显示热门游戏和新近上升的游戏 |
+| `research --sounds "<关键词>"` | 查找任何游戏都能使用的免费音效 |
+| `model <名称>=<图片>` | 用 Roblox Studio 把图片做成 3D 模型 |
+
+《Don't Open the Hatch》里的鮟鱇鱼就是用 `model` 做的：
+
+<table>
+<tr>
+<td width="33%"><img src="docs/model-picture.jpg" width="100%" alt="图片"></td>
+<td width="33%"><img src="docs/model-studio.jpg" width="100%" alt="3D 模型"></td>
+<td width="33%"><img src="docs/model-game.jpg" width="100%" alt="游戏中的样子"></td>
+</tr>
+<tr>
+<td align="center">图片</td>
+<td align="center">3D 模型</td>
+<td align="center">游戏中的样子</td>
+</tr>
+</table>
 
 ## 试玩测试
 
@@ -132,7 +184,7 @@ export default async function ({ player, waitFor, expect }) {
 以下几点 RoAnything 无法告诉你：
 
 - **好不好玩。** 需要真人来玩。
-- **真实手机和满员服务器。** 触摸是模拟的，三人以上同时游玩尚未测试。
+- **真实手机和满员服务器。** 触摸是模拟的，同时游玩最多测试过三人。
 - **安全性。** 能发现常见错误，但不是全部。
 - **购买流程。** 脚本无法点击 Roblox 自己的购买窗口。
 
@@ -143,7 +195,8 @@ export default async function ({ player, waitFor, expect }) {
 
 ## 开发
 
-本仓库的结构：
+<details>
+<summary><b>本仓库的结构</b></summary>
 
 ```text
 roanything/
@@ -154,6 +207,8 @@ roanything/
 ├─ template/      init 复制的项目：抓萤火虫
 └─ test/          工具自身的测试，以及故意埋入的 bug
 ```
+
+</details>
 
 ```sh
 npm test                                # 测试工具本身

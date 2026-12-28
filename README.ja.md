@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/banner.svg" width="100%" alt="RoAnything">
+<img src="docs/banner.webp" width="100%" alt="RoAnything: say it, build it, prove it">
 
 <p><a href="README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.zh-CN.md">简体中文</a> · <b>日本語</b></p>
 
@@ -13,9 +13,26 @@
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
 </p>
 
-<p><a href="#はじめかた">はじめかた</a> · <a href="#しくみ">しくみ</a> · <a href="#何を確かめるか">何を確かめるか</a> · <a href="#プレイテスト">プレイテスト</a> · <a href="#できないこと">できないこと</a></p>
+<p><a href="#このツールで作ったゲーム">作ったゲーム</a> · <a href="#はじめかた">はじめかた</a> · <a href="#しくみ">しくみ</a> · <a href="#何を確かめるか">何を確かめるか</a> · <a href="#プレイテスト">プレイテスト</a> · <a href="#できないこと">できないこと</a></p>
 
 </div>
+
+## このツールで作ったゲーム
+
+<table>
+<tr>
+<td width="33%"><a href="https://www.roblox.com/games/74398016428108"><img src="docs/game-hall.jpg" width="100%" alt="End of the Hall"></a></td>
+<td width="33%"><a href="https://www.roblox.com/games/125812176022609"><img src="docs/game-hatch.jpg" width="100%" alt="Don't Open the Hatch"></a></td>
+<td width="33%"><a href="https://www.roblox.com/games/122731375758580"><img src="docs/game-photo.jpg" width="100%" alt="Ruin the Photo"></a></td>
+</tr>
+<tr>
+<td align="center" valign="top"><b><a href="https://www.roblox.com/games/74398016428108">End of the Hall</a></b><br>小さな白い犬から逃げて、4つの階を駆け下りよう。本当は小さくありません。</td>
+<td align="center" valign="top"><b><a href="https://www.roblox.com/games/125812176022609">Don't Open the Hatch</a></b><br>潜水鐘で宝を探そう。外で何かがノックしています。</td>
+<td align="center" valign="top"><b><a href="https://www.roblox.com/games/122731375758580">Ruin the Photo</a></b><br>写真家が顔を上げる前に、王様の頭に魚をのせよう。</td>
+</tr>
+</table>
+
+3つとも Roblox で公開中のゲームで、画像は実際のゲーム画面です。一文だけで完成したわけではなく、数日かけて遊びながら直してもらいました。
 
 ## 一文から生まれたゲーム
 
@@ -66,9 +83,17 @@ flowchart TB
     end
     cli -->|すべて合格| done(["自分で遊んでみる"])
     cli -->|どれか失敗| fix["エージェントが直して<br>もう一度実行"]
+    classDef human fill:#ffd65c,stroke:#e0b537,color:#10211d
+    classDef work fill:#14332c,stroke:#3f8f7c,color:#ffffff
+    class you,done human
+    class agent,game,check,sim,play,report,fix work
+    style cli fill:transparent,stroke:#3f8f7c,stroke-dasharray:5 5
 ```
 
 ゲームのルールは、Roblox のサービスを使わない純粋な Luau で書きます。そのため、プレイヤーが遊ぶのと同じコードをテストとボットがそのまま実行できます。
+
+<details>
+<summary><b>プロジェクトのフォルダー構成</b></summary>
 
 ```text
 my-game/
@@ -81,6 +106,8 @@ my-game/
 └─ .roanything/   結果、スクリーンショット、report.html
 ```
 
+</details>
+
 ## 何を確かめるか
 
 エージェントは、起動すらしないゲームでも「できました」と言うことがよくあります。ここではすべての段階に合格する必要があります。実行していないもの、失敗したもの、コードより古い結果が一つでもあれば `report` は失敗します。
@@ -92,11 +119,36 @@ my-game/
 | **`play`** | プレイヤーが本当に遊べるか？ | 専用の Roblox Studio ウィンドウで、プレイヤーと同じようにクリックやタップをします。ゲームのログにエラーがあれば失敗します |
 | **`report`** | 証拠を見られるか？ | 結果とスクリーンショットを1つの HTML ページにまとめます |
 
-`init <フォルダー>` はプロジェクトを作り、`setup` は必要なツールをダウンロードします。`research "<キーワード>"` は似た Roblox ゲームを、`research --about <リンク>` はそのゲームの紹介文を、`research --charts` は人気のゲームと新しく伸びているゲームを、`research --sounds "<キーワード>"` は無料の効果音を探します。`model Head=head.png` は Roblox Studio で画像から3Dモデルを作ります。
-
 <p align="center"><img src="docs/demo.svg" width="760" alt="roanything check, sim, play, report"></p>
 
-ツール自体もテストしています。サンプルゲームにわざと33個のバグを仕込みます。二重に付与される購入、チャット欄に隠れたボタン、誰かが抜けると止まるサーバーなどです。直近の全体テストでは33個すべてを見つけました。 [バグの一覧](test/planted-bugs.mjs)
+ツール自体もテストしています。サンプルゲームにわざと37個のバグを仕込みます。二重に付与される購入、チャット欄に隠れたボタン、誰かが抜けると止まるサーバーなどです。`main` にプッシュするたびに、`check` と `sim` は担当の23個をすべて見つけなければなりません。`play` の14個は Roblox Studio が必要なため手動で実行し、直近の2026年12月23日にはすべて見つけました。[バグの一覧](test/planted-bugs.mjs)
+
+## その他のコマンド
+
+| コマンド | できること |
+|---|---|
+| `setup` | 検査に必要なツールをダウンロードし、Roblox Studio を探します |
+| `init <フォルダー>` | サンプルゲームとエージェント向けの説明が入ったプロジェクトを作ります |
+| `research "<キーワード>"` | 似た Roblox ゲームを探します |
+| `research --about <リンク>` | そのゲームの紹介文を表示します |
+| `research --charts [単語]` | 人気のゲームと、新しく伸びているゲームを表示します |
+| `research --sounds "<キーワード>"` | どのゲームでも使える無料の効果音を探します |
+| `model <名前>=<画像>` | Roblox Studio で画像から3Dモデルを作ります |
+
+「Don't Open the Hatch」に出てくるアンコウも `model` で作りました。
+
+<table>
+<tr>
+<td width="33%"><img src="docs/model-picture.jpg" width="100%" alt="元の画像"></td>
+<td width="33%"><img src="docs/model-studio.jpg" width="100%" alt="3Dモデル"></td>
+<td width="33%"><img src="docs/model-game.jpg" width="100%" alt="ゲームの中"></td>
+</tr>
+<tr>
+<td align="center">元の画像</td>
+<td align="center">3Dモデル</td>
+<td align="center">ゲームの中</td>
+</tr>
+</table>
 
 ## プレイテスト
 
@@ -132,7 +184,7 @@ export default async function ({ player, waitFor, expect }) {
 RoAnything では分からないことです。
 
 - **面白さ。** 人に遊んでもらってください。
-- **実機のスマホと満員のサーバー。** タッチは模擬操作で、3人以上の同時プレイはまだテストしていません。
+- **実機のスマホと満員のサーバー。** タッチは模擬操作で、同時プレイは3人までテストしました。
 - **セキュリティ。** よくあるミスは見つけますが、すべてではありません。
 - **購入。** Roblox の購入画面はスクリプトでは押せません。
 
@@ -143,7 +195,8 @@ RoAnything では分からないことです。
 
 ## 開発
 
-このリポジトリの構成です。
+<details>
+<summary><b>このリポジトリの構成</b></summary>
 
 ```text
 roanything/
@@ -154,6 +207,8 @@ roanything/
 ├─ template/      init がコピーするプロジェクト。ホタルをつかまえる
 └─ test/          ツール自体のテストと、わざと仕込むバグ
 ```
+
+</details>
 
 ```sh
 npm test                                # ツール自体のテスト

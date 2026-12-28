@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/banner.svg" width="100%" alt="RoAnything">
+<img src="docs/banner.webp" width="100%" alt="RoAnything: say it, build it, prove it">
 
 <p><a href="README.md">English</a> · <b>한국어</b> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a></p>
 
@@ -13,9 +13,26 @@
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
 </p>
 
-<p><a href="#시작하기">시작하기</a> · <a href="#작동-구조">작동 구조</a> · <a href="#무엇을-검사하나">무엇을 검사하나</a> · <a href="#플레이-시험">플레이 시험</a> · <a href="#한계">한계</a></p>
+<p><a href="#이-도구로-만든-게임">만든 게임</a> · <a href="#시작하기">시작하기</a> · <a href="#작동-구조">작동 구조</a> · <a href="#무엇을-검사하나">무엇을 검사하나</a> · <a href="#플레이-시험">플레이 시험</a> · <a href="#한계">한계</a></p>
 
 </div>
+
+## 이 도구로 만든 게임
+
+<table>
+<tr>
+<td width="33%"><a href="https://www.roblox.com/games/74398016428108"><img src="docs/game-hall.jpg" width="100%" alt="복도 끝까지"></a></td>
+<td width="33%"><a href="https://www.roblox.com/games/125812176022609"><img src="docs/game-hatch.jpg" width="100%" alt="해치를 열지 마"></a></td>
+<td width="33%"><a href="https://www.roblox.com/games/122731375758580"><img src="docs/game-photo.jpg" width="100%" alt="사진 망치기"></a></td>
+</tr>
+<tr>
+<td align="center" valign="top"><b><a href="https://www.roblox.com/games/74398016428108">복도 끝까지</a></b><br>작고 하얀 강아지를 피해 네 층을 뛰어 내려가세요. 사실 작지 않습니다.</td>
+<td align="center" valign="top"><b><a href="https://www.roblox.com/games/125812176022609">해치를 열지 마</a></b><br>잠수종을 타고 보물을 건지세요. 밖에서 무언가 두드립니다.</td>
+<td align="center" valign="top"><b><a href="https://www.roblox.com/games/122731375758580">사진 망치기</a></b><br>사진사가 고개를 들기 전에 왕의 머리에 생선을 얹으세요.</td>
+</tr>
+</table>
+
+셋 다 Roblox에 공개된 게임이고, 위 그림은 실제 게임 화면입니다. 한 문장으로 끝난 것은 아니고, 며칠 동안 직접 해 보며 고쳐 달라고 해서 완성했습니다.
 
 ## 한 문장으로 만든 게임
 
@@ -66,9 +83,17 @@ flowchart TB
     end
     cli -->|모두 통과| done(["직접 플레이해 보기"])
     cli -->|하나라도 실패| fix["에이전트가 고치고<br>다시 실행"]
+    classDef human fill:#ffd65c,stroke:#e0b537,color:#10211d
+    classDef work fill:#14332c,stroke:#3f8f7c,color:#ffffff
+    class you,done human
+    class agent,game,check,sim,play,report,fix work
+    style cli fill:transparent,stroke:#3f8f7c,stroke-dasharray:5 5
 ```
 
 게임 규칙은 Roblox 서비스를 쓰지 않는 순수 Luau로 짭니다. 그래서 플레이어가 하는 게임과 똑같은 코드를 테스트와 봇이 그대로 실행합니다.
+
+<details>
+<summary><b>프로젝트 폴더 구조</b></summary>
 
 ```text
 my-game/
@@ -81,6 +106,8 @@ my-game/
 └─ .roanything/   결과, 화면, report.html
 ```
 
+</details>
+
 ## 무엇을 검사하나
 
 에이전트는 켜지지도 않는 게임을 두고 "완성했습니다"라고 할 때가 많습니다. 여기서는 단계마다 통과해야 하고, 실행하지 않았거나 실패했거나 코드보다 오래된 결과가 있으면 `report`가 실패합니다.
@@ -92,11 +119,36 @@ my-game/
 | **`play`** | 플레이어가 실제로 할 수 있나? | 별도 Roblox Studio 창에서 플레이어처럼 클릭하고 터치합니다. 게임 로그에 오류가 있으면 실패합니다 |
 | **`report`** | 증거를 볼 수 있나? | 결과와 화면을 HTML 한 장으로 모읍니다 |
 
-`init <폴더>`는 프로젝트를 만들고, `setup`은 필요한 도구를 내려받습니다. `research "<검색어>"`는 비슷한 Roblox 게임을, `research --about <링크>`는 그 게임의 소개 글을, `research --charts`는 인기 게임과 새로 뜨는 게임을, `research --sounds "<검색어>"`는 무료 효과음을 찾아 줍니다. `model Head=head.png`는 Roblox Studio로 그림을 3D 모델로 만듭니다.
-
 <p align="center"><img src="docs/demo.svg" width="760" alt="roanything check, sim, play, report"></p>
 
-도구 자체도 시험합니다. 예제 게임에 버그 33개를 일부러 심는데, 두 번 지급되는 결제, 채팅창에 가린 버튼, 누가 나가면 멈추는 서버 같은 것들입니다. 마지막 전체 시험에서는 33개를 모두 잡았습니다. [버그 목록](test/planted-bugs.mjs)
+도구 자체도 시험합니다. 예제 게임에 버그 37개를 일부러 심는데, 두 번 지급되는 결제, 채팅창에 가린 버튼, 누가 나가면 멈추는 서버 같은 것들입니다. `check`와 `sim`은 `main`에 푸시할 때마다 자기 몫 23개를 모두 잡아야 합니다. `play` 몫 14개는 Roblox Studio가 필요해 직접 돌리며, 마지막으로 돌린 2026년 12월 23일에 모두 잡았습니다. [버그 목록](test/planted-bugs.mjs)
+
+## 다른 명령
+
+| 명령 | 하는 일 |
+|---|---|
+| `setup` | 검사에 필요한 도구를 내려받고 Roblox Studio를 찾습니다 |
+| `init <폴더>` | 예제 게임과 에이전트용 안내가 든 프로젝트를 만듭니다 |
+| `research "<검색어>"` | 비슷한 Roblox 게임을 찾습니다 |
+| `research --about <링크>` | 그 게임의 소개 글을 보여 줍니다 |
+| `research --charts [단어]` | 인기 게임과 새로 뜨는 게임을 보여 줍니다 |
+| `research --sounds "<검색어>"` | 어느 게임에나 쓸 수 있는 무료 효과음을 찾습니다 |
+| `model <이름>=<그림>` | Roblox Studio로 그림을 3D 모델로 만듭니다 |
+
+'해치를 열지 마'에 나오는 아귀도 `model`로 만들었습니다.
+
+<table>
+<tr>
+<td width="33%"><img src="docs/model-picture.jpg" width="100%" alt="그림"></td>
+<td width="33%"><img src="docs/model-studio.jpg" width="100%" alt="3D 모델"></td>
+<td width="33%"><img src="docs/model-game.jpg" width="100%" alt="게임 속 모습"></td>
+</tr>
+<tr>
+<td align="center">그림</td>
+<td align="center">3D 모델</td>
+<td align="center">게임 속 모습</td>
+</tr>
+</table>
 
 ## 플레이 시험
 
@@ -132,7 +184,7 @@ export default async function ({ player, waitFor, expect }) {
 RoAnything이 알려 주지 못하는 것입니다.
 
 - **재미.** 사람이 직접 해 봐야 합니다.
-- **실제 휴대폰과 꽉 찬 서버.** 터치는 흉내 낸 것이고, 3명 이상 동시 플레이는 아직 시험하지 않았습니다.
+- **실제 휴대폰과 꽉 찬 서버.** 터치는 흉내 낸 것이고, 동시 플레이는 3명까지 시험해 봤습니다.
 - **보안.** 흔한 실수는 잡지만 전부 잡지는 못합니다.
 - **결제.** 로블록스 결제창은 스크립트로 누를 수 없습니다.
 
@@ -143,7 +195,8 @@ RoAnything이 알려 주지 못하는 것입니다.
 
 ## 개발
 
-이 레포의 구조입니다.
+<details>
+<summary><b>이 레포의 구조</b></summary>
 
 ```text
 roanything/
@@ -154,6 +207,8 @@ roanything/
 ├─ template/      init이 복사하는 프로젝트. 반딧불이 잡기
 └─ test/          도구 테스트와 일부러 심는 버그
 ```
+
+</details>
 
 ```sh
 npm test                                # 도구 자체 테스트
