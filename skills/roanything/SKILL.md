@@ -13,12 +13,25 @@ Turn an idea into a small Roblox game, then prove it works with real runs. Readi
 2. **Rules first.** Write them in `src/shared` as plain Luau: no `game`, services, `Random` or `task`. Keep state in a table, pass time and seeds in. Shared modules load each other with `require("./Other")`, which works in Roblox and in the tests. This lets bots and tests play the real rules.
 3. **Tests.** Each `tests/*.luau` returns a table of named functions. Cover winning, losing, same seed gives same result, and broken input changes nothing.
 4. **Bots.** In `sim/game.luau`: one that does nothing, one that acts at random, a beginner and a practiced player. List the main actions in `spam` to catch games you win by mashing one button; those bots may win 10% unless you set `spamMaxWin`. When players have different roles, let one bot play the whole team.
-5. **Server, then client.** The server owns the state. The client draws it and sends input.
+5. **Server, then client.** The server owns the state. The client draws it and sends input. Decide the look before you write the client: see "Make it look good".
 6. **Playtest** in `play/*.mjs`: one normal round with an ending and a second round, one on a phone in each direction the game supports, and one with two players when the game has several, including someone leaving and someone joining late.
-7. **First look by someone else.** You already know how the game works, so you cannot see what is unclear. Give a new subagent only the screenshots, in the order they were taken, with names that give nothing away, no code and no explanation. Ask what the goal is, what it would press first, and what confuses it. Fix what it got wrong. Look at every arrow, marker and effect in the screenshots yourself: what the script turned on may still not be drawn.
+7. **First look by someone else.** You already know how the game works, so you cannot see what is unclear. Give a new subagent only the screenshots, in the order they were taken, with names that give nothing away, no code and no explanation. Ask what the goal is, what it would press first, what confuses it, and which three things look the most unfinished or cheap. Fix what it got wrong and those three things, then ask another new subagent once more. Look at every arrow, marker and effect in the screenshots yourself: what the script turned on may still not be drawn.
 8. **Report**, then have a person play.
 
-Replace the example game completely: rules, tests, bots, server, client and playtests. Start with the smallest version that can be fun. Add saving, purchases and more content only after people want another round. For saving or purchases, read `saving-and-purchases.md` next to this file first. For a monster, animal or other creature, read `creatures.md`.
+Replace the example game completely: rules, tests, bots, server, client and playtests. Start with the smallest version that can be fun: few rules, but a finished look. Add saving, purchases and more content only after people want another round. For saving or purchases, read `saving-and-purchases.md` next to this file first. For a monster, animal or other creature, read `creatures.md`.
+
+## Make it look good
+
+People decide from one picture whether they press play. Colored boxes with words on them look like a test, even when every rule works.
+
+- **A place first.** Write one line about where this happens and what gives the light there, such as "a flooded subway station, lit by one vending machine". Every rule needs a thing in that place: a wall is a hedge, a hull or a bookshelf, never "a wall". Then choose four to six colors for it and keep them in one table that the world and the interface share.
+- **Light.** Set `Lighting` in `default.project.json`: `Technology` "Future", a low `Ambient` that is not black, and an `Atmosphere`, a `BloomEffect` and a `ColorCorrectionEffect` as children. Put warm lights against cool surroundings, or the other way round. Every light comes from something that can be seen, such as a lamp or a window. A dark game still shows shapes everywhere: dark means blue or brown, not black.
+- **Shapes and materials.** Give every large surface a real material and an edge: a base, a cap, a frame, beams, posts. Repeat pieces with small differences in height, angle and shade, chosen from the seed. Add groups of small things that belong to the place. Spend most parts on what the player looks at most.
+- **No empty edge.** Behind the last wall there is ground, trees, water, fog or sky, never a black or gray nothing. Look from every camera the game uses.
+- **Things look like what they are.** Build each thing the player collects, avoids or uses from several parts, so that it is known without its name. On flat boards and signs draw it too, from frames or `ImageLabel`s, instead of writing the word in a colored square.
+- **The interface belongs to the place.** Its panels are made of what the place is made of, such as paper, wood or metal. Counters are small, with an icon, at the edges. No wide dark bar over the scene. One font with character for titles and numbers, one plain font for sentences. Show an instruction when it is needed and let it go away.
+- **It moves and answers.** Something always moves a little: a flame, dust, leaves, water. Everything the player does gets a sound and something to see at once, and winning and losing each get their own short scene.
+- **Compare.** Take one `shot` that could be the picture on the game's page. If you would not press it, find out why and fix that before you go on.
 
 ## Commands
 
@@ -98,6 +111,10 @@ Several projects can be worked on at once on one computer. Studio runs one `play
 - To show a picture of the game (`CaptureService`), keep a copy of the scene in a `ViewportFrame` under it until `IsLoaded`: a capture can fail or vanish. Set its `LightColor` near white, and keep the `Humanoid` in copied avatars or they lose their clothes (`EvaluateStateMachine = false`). On a wall it needs a `SurfaceGui` in `PlayerGui` with `Adornee`; in the workspace it stays black.
 - `UITextSizeConstraint.MaxTextSize` counts real pixels and ignores a `UIScale` above it, so `TextScaled` text stays tiny on a big monitor. Multiply the limit by every `UIScale` above the text and refit it when the size changes. Playtests run in a small window and do not show this: look at the published game full screen.
 - Two `UICorner` in one button cancel the rounding. To place something of the screen over the 3D world, use `WorldToViewportPoint` for a gui that ignores the insets and `WorldToScreenPoint` for one that does not.
+- Yellow neon looks green. For a warm lamp use orange neon, such as 255, 128, 44, and a paler color for its light.
+- The camera slips behind a thin wall when it can see over there, which gives away a maze or a hiding place. After Roblox has placed it, pull it back in front of the first wall (`Spherecast`).
+- The thumbstick takes the taps in the lower left of a phone. Set `GuiService.TouchControlsEnabled` to false while a map or board fills the screen.
+- A message from a client can arrive before the last steps of its character. When a button depends on where somebody stands, let it still come true within the next second.
 - `Fabric` makes colors darker. Choose the color on the material, not on plastic.
 - Flat parts less than a stud apart can cover each other from a distance, neon most of all. Leave wide gaps in depth.
 - Uploaded pictures and meshes may fail in a local file (`game.PlaceId == 0`) and still work in the published place. Fall back to something made of parts, and test the real look in the published place. Models from `roanything model` do show in a local file; their "No asset content representation found" warnings mean nothing. To let the Studio tools upload files, the user first has to allow the folder in Studio.
